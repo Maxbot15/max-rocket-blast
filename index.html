@@ -6,6 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MAX ROCKET BLAST</title>
 
+<!-- GOOGLE ANALYTICS -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GJREYG9F19"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-GJREYG9F19');
+</script>
+
 <script type="importmap">
 {
  "imports":{
@@ -145,7 +154,6 @@ const sun=new THREE.DirectionalLight(0xffffff,3);
 sun.position.set(5,12,8);
 sun.castShadow=true;
 scene.add(sun);
-
 const blueLight=new THREE.PointLight(0x087cff,45,30);
 blueLight.position.set(-5,3,4);
 scene.add(blueLight);
@@ -229,7 +237,6 @@ function mesh(geo,mat,parent=rocket){
 const body=mesh(new THREE.CylinderGeometry(.48,.48,2.8,32),bodyMat);
 const nose=mesh(new THREE.ConeGeometry(.48,1.1,32),whiteMat);
 nose.position.y=1.95;
-
 const fins=new THREE.Group();
 rocket.add(fins);
 
@@ -362,7 +369,6 @@ window.setWorld=function(value){
   value===2?0xffb0c0:0x9dcaff
  );
 };
-
 function setStatus(text){
  document.getElementById("status").innerHTML=text;
 }
