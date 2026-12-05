@@ -3,1540 +3,611 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SLS | 3D ROCKET MODEL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAX ROCKET BLAST — Launch Simulator</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;overflow:hidden;background:#020711;color:#fff;
+ font-family:Arial,Helvetica,sans-serif
+}
+#scene{position:fixed;inset:0}
+#top{
+ position:fixed;top:15px;left:18px;z-index:5;
+ pointer-events:none
+}
+#top h1{margin:0;color:#7dcaff;font-size:23px;letter-spacing:3px}
+#top p{margin:5px 0;color:#9bb4ca;font-size:11px;letter-spacing:2px}
+#panel{
+ position:fixed;left:18px;bottom:18px;z-index:5;
+ width:min(340px,calc(100vw - 36px));
+ padding:17px;background:#061426eF;
+ border:1px solid #245078;border-radius:12px;
+ box-shadow:0 0 35px #001c36
+}
+#status{font-size:11px;color:#77caff;letter-spacing:2px}
+#count{
+ font-size:42px;font-weight:bold;margin:8px 0;
+ font-variant-numeric:tabular-nums
+}
+#message{font-size:12px;color:#b5c9dc;min-height:18px}
+.buttons{display:flex;gap:8px;margin-top:14px}
+button{
+ flex:1;border:1px solid #4389bd;border-radius:7px;
+ padding:13px 8px;color:white;background:#102b47;
+ font-weight:bold;letter-spacing:1px;cursor:pointer
+}
+button:active{transform:scale(.97)}
+#launch{background:#0876bd;border-color:#55baff}
+#launch:disabled{opacity:.45}
+#stats{
+ position:fixed;right:18px;top:18px;z-index:5;
+ text-align:right;background:#061426bd;
+ border:1px solid #245078;border-radius:9px;
+ padding:12px 15px;font-size:12px;color:#b9d5ed;
+ min-width:145px
+}
+#stats strong{color:#fff}
+#hint{
+ position:fixed;right:18px;bottom:18px;z-index:5;
+ color:#8faec8;font-size:11px;text-align:right
+}
+@media(max-width:600px){
+ #top h1{font-size:18px}
+ #stats{top:65px;right:10px;font-size:10px}
+ #panel{left:10px;bottom:10px;width:calc(100vw - 20px)}
+ #hint{display:none}
+}
+</style>
 
 <script type="importmap">
 {
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-  }
+ "imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+ }
 }
 </script>
-
-<style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html, body {
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  background: #05080d;
-  font-family: Arial, sans-serif;
-}
-
-#scene {
-  position: fixed;
-  inset: 0;
-}
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-#title {
-  position: fixed;
-  top: 25px;
-  left: 30px;
-  color: #fff;
-  pointer-events: none;
-}
-
-#title h1 {
-  font-size: 19px;
-  letter-spacing: 5px;
-  font-weight: 800;
-}
-
-#title p {
-  margin-top: 7px;
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: #8296a9;
-}
-
-#controls {
-  position: fixed;
-  bottom: 25px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-button {
-  background: #101b29;
-  color: #d9eaff;
-  border: 1px solid #31465c;
-  border-radius: 5px;
-  padding: 11px 15px;
-  font-size: 10px;
-  letter-spacing: 1px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #1c344d;
-  border-color: #68bfff;
-}
-
-#hint {
-  position: fixed;
-  right: 25px;
-  bottom: 30px;
-  color: #6f8296;
-  font-size: 9px;
-  letter-spacing: 1px;
-  pointer-events: none;
-}
-
-#loading {
-  position: fixed;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: #8bcfff;
-  background: #05080d;
-  font-size: 12px;
-  letter-spacing: 4px;
-  z-index: 5;
-}
-
-@media(max-width:600px) {
-  #title {
-    top: 15px;
-    left: 15px;
-  }
-
-  #title h1 {
-    font-size: 15px;
-  }
-
-  #controls {
-    bottom: 15px;
-    width: 95%;
-  }
-
-  button {
-    padding: 10px;
-    font-size: 9px;
-  }
-
-  #hint {
-    display: none;
-  }
-}
-</style>
 </head>
 
 <body>
-
 <div id="scene"></div>
 
-<div id="title">
-  <h1>SPACE LAUNCH SYSTEM</h1>
-  <p>ARTEMIS • SLS BLOCK 1 • 3D VEHICLE MODEL</p>
+<div id="top">
+ <h1>MAX ROCKET BLAST</h1>
+ <p>SPACE LAUNCH SIMULATION</p>
 </div>
 
-<div id="controls">
-  <button id="rotate">AUTO ROTATE: OFF</button>
-  <button id="front">FRONT VIEW</button>
-  <button id="side">SIDE VIEW</button>
-  <button id="top">TOP VIEW</button>
-  <button id="reset">RESET CAMERA</button>
+<div id="stats">
+ <div>MISSION: <strong>ARTEMIS</strong></div>
+ <div style="margin-top:7px">VEHICLE: <strong>SLS BLOCK 1</strong></div>
+ <div style="margin-top:7px">ALTITUDE: <strong id="altitude">0 m</strong></div>
+ <div style="margin-top:7px">SPEED: <strong id="speed">0 m/s</strong></div>
 </div>
 
-<div id="hint">DRAG TO ROTATE • SCROLL TO ZOOM</div>
-<div id="loading">BUILDING ROCKET MODEL...</div>
+<div id="panel">
+ <div id="status">LAUNCH CONTROL</div>
+ <div id="count">READY</div>
+ <div id="message">Systems ready. Awaiting launch command.</div>
+ <div class="buttons">
+  <button id="launch">LAUNCH</button>
+  <button id="pause">PAUSE</button>
+  <button id="reset">RESET</button>
+ </div>
+</div>
+
+<div id="hint">DRAG TO ROTATE · SCROLL TO ZOOM</div>
 
 <script type="module">
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-
-/* =========================================
-   SCENE
-========================================= */
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 
 const scene = new THREE.Scene();
-
-scene.background = new THREE.Color(0x05080d);
-scene.fog = new THREE.Fog(0x05080d, 35, 100);
+scene.background = new THREE.Color(0x020711);
+scene.fog = new THREE.FogExp2(0x020711,0.0018);
 
 const camera = new THREE.PerspectiveCamera(
-  35,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  500
+ 48,innerWidth/innerHeight,0.1,2000
 );
+camera.position.set(29,18,34);
 
-camera.position.set(12, 11, 25);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  powerPreference: "high-performance"
-});
-
-renderer.setSize(
-  window.innerWidth,
-  window.innerHeight
-);
-
-renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio, 2)
-);
-
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
-
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.getElementById("scene").appendChild(renderer.domElement);
 
-/* =========================================
-   CAMERA CONTROLS
-========================================= */
+const controls = new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.target.set(0,10,0);
+controls.minDistance=8;
+controls.maxDistance=150;
 
-const controls = new OrbitControls(
-  camera,
-  renderer.domElement
-);
+scene.add(new THREE.HemisphereLight(0x9dcaff,0x20202b,2));
 
-controls.enableDamping = true;
-controls.dampingFactor = 0.055;
-controls.minDistance = 9;
-controls.maxDistance = 55;
-controls.target.set(0, 8, 0);
-controls.maxPolarAngle = Math.PI * 0.92;
+const sun = new THREE.DirectionalLight(0xffffff,3);
+sun.position.set(-20,35,20);
+sun.castShadow=true;
+scene.add(sun);
 
-let autoRotate = false;
+const fill = new THREE.PointLight(0x4b9bff,70,100);
+fill.position.set(12,18,-10);
+scene.add(fill);
 
-document.getElementById("rotate").onclick = () => {
-  autoRotate = !autoRotate;
-  controls.autoRotate = autoRotate;
-  document.getElementById("rotate").textContent =
-    "AUTO ROTATE: " + (autoRotate ? "ON" : "OFF");
-};
-
-function cameraView(x, y, z) {
-  camera.position.set(x, y, z);
-  controls.target.set(0, 8, 0);
-  controls.update();
-}
-
-document.getElementById("front").onclick = () =>
-  cameraView(0, 10, 27);
-
-document.getElementById("side").onclick = () =>
-  cameraView(27, 10, 0);
-
-document.getElementById("top").onclick = () =>
-  cameraView(0, 30, 0.1);
-
-document.getElementById("reset").onclick = () =>
-  cameraView(12, 11, 25);
-
-/* =========================================
-   LIGHTING
-========================================= */
-
-scene.add(new THREE.HemisphereLight(
-  0xc9e3ff,
-  0x171b22,
-  2.0
-));
-
-const keyLight = new THREE.DirectionalLight(
-  0xffffff,
-  4
-);
-
-keyLight.position.set(-12, 22, 15);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
-scene.add(keyLight);
-
-const rimLight = new THREE.DirectionalLight(
-  0x529dff,
-  2.5
-);
-
-rimLight.position.set(12, 10, -15);
-scene.add(rimLight);
-
-const topLight = new THREE.PointLight(
-  0xffffff,
-  70,
-  50
-);
-
-topLight.position.set(0, 22, 0);
-scene.add(topLight);
-
-/* =========================================
-   MATERIALS
-========================================= */
-
-function makeMaterial(
-  color,
-  roughness = 0.5,
-  metalness = 0
-) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    roughness,
-    metalness
-  });
-}
-
-const white = makeMaterial(0xe4e7e9, 0.38, 0.25);
-const whitePanel = makeMaterial(0xf1f2ed, 0.55);
-const orange = makeMaterial(0xb96b2d, 0.8);
-const orangeDark = makeMaterial(0x985323, 0.8);
-const metal = makeMaterial(0x89949d, 0.25, 0.85);
-const silver = makeMaterial(0xc2cbd2, 0.25, 0.8);
-const black = makeMaterial(0x171b20, 0.5, 0.5);
-const darkMetal = makeMaterial(0x303943, 0.35, 0.8);
-const glass = new THREE.MeshPhysicalMaterial({
-  color: 0x173c59,
-  roughness: 0.08,
-  metalness: 0.5,
-  clearcoat: 1,
-  clearcoatRoughness: 0.05
+// MATERIALS
+const white = new THREE.MeshStandardMaterial({
+ color:0xe8edf0,roughness:.43,metalness:.22
+});
+const orange = new THREE.MeshStandardMaterial({
+ color:0xb96b24,roughness:.75
+});
+const dark = new THREE.MeshStandardMaterial({
+ color:0x202833,roughness:.6,metalness:.65
+});
+const metal = new THREE.MeshStandardMaterial({
+ color:0x929da8,roughness:.3,metalness:.8
+});
+const black = new THREE.MeshStandardMaterial({
+ color:0x111820,roughness:.7
 });
 
-/* =========================================
-   PROCEDURAL CORE TANK TEXTURE
-========================================= */
-
-function createTankTexture() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 2048;
-
-  const ctx = canvas.getContext("2d");
-
-  const gradient = ctx.createLinearGradient(
-    0, 0, 1024, 0
-  );
-
-  gradient.addColorStop(0, "#75401e");
-  gradient.addColorStop(0.2, "#bb7539");
-  gradient.addColorStop(0.5, "#d18a4b");
-  gradient.addColorStop(0.8, "#b66d32");
-  gradient.addColorStop(1, "#6d3a1b");
-
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 1024, 2048);
-
-  // Fine vertical foam texture
-  for (let i = 0; i < 1800; i++) {
-    const x = Math.random() * 1024;
-    const y = Math.random() * 2048;
-    const height = 3 + Math.random() * 80;
-
-    ctx.strokeStyle = Math.random() > 0.5
-      ? "rgba(255,220,170,0.08)"
-      : "rgba(45,25,10,0.09)";
-
-    ctx.lineWidth = Math.random() * 2 + 0.3;
-
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + Math.random() * 3, y + height);
-    ctx.stroke();
-  }
-
-  // Horizontal manufacturing marks
-  for (let y = 0; y < 2048; y += 128) {
-    ctx.fillStyle = "rgba(35,25,15,0.12)";
-    ctx.fillRect(0, y, 1024, 3);
-  }
-
-  // Subtle variation patches
-  for (let i = 0; i < 100; i++) {
-    ctx.fillStyle = "rgba(255,255,255,0.025)";
-    ctx.beginPath();
-    ctx.ellipse(
-      Math.random() * 1024,
-      Math.random() * 2048,
-      20 + Math.random() * 70,
-      10 + Math.random() * 100,
-      Math.random() * 3,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-  }
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = THREE.RepeatWrapping;
-  texture.wrapT = THREE.RepeatWrapping;
-  return texture;
+// HELPERS
+function cylinder(parent,r1,r2,h,mat,x,y,z,segments=32){
+ const mesh=new THREE.Mesh(
+  new THREE.CylinderGeometry(r1,r2,h,segments),mat
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+function box(parent,w,h,d,mat,x,y,z){
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
+}
+function sphere(parent,r,mat,x,y,z){
+ const mesh=new THREE.Mesh(new THREE.SphereGeometry(r,24,16),mat);
+ mesh.position.set(x,y,z);
+ parent.add(mesh);
+ return mesh;
 }
 
-const tankMaterial = new THREE.MeshStandardMaterial({
-  map: createTankTexture(),
-  roughness: 0.83,
-  metalness: 0.05
-});
-
-/* =========================================
-   GEOMETRY HELPERS
-========================================= */
-
-function cylinder(
-  parent,
-  topRadius,
-  bottomRadius,
-  height,
-  material,
-  x,
-  y,
-  z,
-  segments = 48
-) {
-  const mesh = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-      topRadius,
-      bottomRadius,
-      height,
-      segments
-    ),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-function box(
-  parent,
-  width,
-  height,
-  depth,
-  material,
-  x,
-  y,
-  z
-) {
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(width, height, depth),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-function sphere(
-  parent,
-  radius,
-  material,
-  x,
-  y,
-  z
-) {
-  const mesh = new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 24, 16),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-function torus(
-  parent,
-  radius,
-  tube,
-  material,
-  x,
-  y,
-  z
-) {
-  const mesh = new THREE.Mesh(
-    new THREE.TorusGeometry(radius, tube, 10, 80),
-    material
-  );
-
-  mesh.position.set(x, y, z);
-  mesh.rotation.x = Math.PI / 2;
-  mesh.castShadow = true;
-  parent.add(mesh);
-  return mesh;
-}
-
-/* =========================================
-   MAIN ROCKET
-========================================= */
-
-const rocket = new THREE.Group();
-scene.add(rocket);
-
-/* =========================================
-   CORE STAGE
-========================================= */
-
-const core = new THREE.Group();
-rocket.add(core);
-
-// Main liquid hydrogen / oxygen tank
-cylinder(
-  core,
-  0.82,
-  0.82,
-  15.5,
-  tankMaterial,
-  0,
-  10.3,
-  0,
-  96
-);
-
-// Upper tank dome
-const upperDome = new THREE.Mesh(
-  new THREE.SphereGeometry(
-    0.82, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2
-  ),
-  orange
-);
-
-upperDome.position.y = 18.05;
-core.add(upperDome);
-
-// Lower tank dome
-const lowerDome = new THREE.Mesh(
-  new THREE.SphereGeometry(
-    0.82, 64, 32, 0, Math.PI * 2,
-    Math.PI / 2, Math.PI / 2
-  ),
-  orangeDark
-);
-
-lowerDome.position.y = 2.55;
-core.add(lowerDome);
-
-// Tank surface bands
-for (let y = 3; y < 18; y += 1.5) {
-  torus(core, 0.822, 0.009, orangeDark, 0, y, 0);
-}
-
-// Intertank section
-cylinder(
-  core,
-  0.84,
-  0.84,
-  1.1,
-  white,
-  0,
-  18.8,
-  0
-);
-
-// Intertank upper and lower rings
-torus(core, 0.845, 0.035, metal, 0, 18.25, 0);
-torus(core, 0.845, 0.035, metal, 0, 19.35, 0);
-
-// Intertank structural panels
-for (let i = 0; i < 16; i++) {
-  const a = i * Math.PI * 2 / 16;
-  const x = Math.cos(a) * 0.845;
-  const z = Math.sin(a) * 0.845;
-
-  const rib = box(
-    core,
-    0.035,
-    0.85,
-    0.035,
-    silver,
-    x,
-    18.8,
-    z
-  );
-
-  rib.rotation.y = -a;
-}
-
-// Forward skirt
-cylinder(
-  core,
-  0.84,
-  0.84,
-  0.55,
-  whitePanel,
-  0,
-  19.65,
-  0
-);
-
-// Lower engine skirt
-cylinder(
-  core,
-  1.0,
-  0.83,
-  1.1,
-  white,
-  0,
-  2.05,
-  0
-);
-
-torus(core, 0.99, 0.045, metal, 0, 2.58, 0);
-torus(core, 0.99, 0.045, metal, 0, 1.55, 0);
-
-/* =========================================
-   CORE STAGE DETAIL PANELS
-========================================= */
-
-// Long external conduits
-for (let i = 0; i < 12; i++) {
-  const angle = i * Math.PI * 2 / 12;
-  const x = Math.cos(angle) * 0.84;
-  const z = Math.sin(angle) * 0.84;
-
-  const pipe = cylinder(
-    core,
-    0.025,
-    0.025,
-    14,
-    orangeDark,
-    x,
-    10.5,
-    z,
-    12
-  );
-
-  pipe.rotation.z = 0;
-}
-
-// Instrument boxes
-for (let i = 0; i < 8; i++) {
-  const angle = i * Math.PI * 2 / 8;
-
-  const x = Math.cos(angle) * 0.85;
-  const z = Math.sin(angle) * 0.85;
-
-  const panel = box(
-    core,
-    0.12,
-    0.32,
-    0.08,
-    darkMetal,
-    x,
-    17.9,
-    z
-  );
-
-  panel.rotation.y = -angle;
-}
-
-// Small fasteners around intertank
-for (let i = 0; i < 48; i++) {
-  const angle = i * Math.PI * 2 / 48;
-
-  sphere(
-    core,
-    0.018,
-    metal,
-    Math.cos(angle) * 0.855,
-    18.55,
-    Math.sin(angle) * 0.855
-  );
-}
-
-// Small access panel
-box(
-  core,
-  0.26,
-  0.45,
-  0.035,
-  darkMetal,
-  0,
-  18.7,
-  0.85
-);
-
-/* =========================================
-   CORE STAGE MARKINGS
-========================================= */
-
-function createDecal(parent, text, y, z, size = 0.22) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 128;
-
-  const ctx = canvas.getContext("2d");
-
-  ctx.fillStyle = "#e9ecec";
-  ctx.font = "bold 58px Arial";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(text, 256, 64);
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-
-  const decal = new THREE.Mesh(
-    new THREE.PlaneGeometry(size * 3, size),
-    new THREE.MeshBasicMaterial({
-      map: texture,
-      transparent: true,
-      side: THREE.DoubleSide
-    })
-  );
-
-  decal.position.set(0, y, z);
-  parent.add(decal);
-}
-
-createDecal(core, "UNITED STATES", 14, 0.827, 0.22);
-createDecal(core, "SLS", 13.3, 0.828, 0.3);
-
-/* =========================================
-   SOLID ROCKET BOOSTERS
-========================================= */
-
-const boosters = [];
-
-function buildBooster(side) {
-  const booster = new THREE.Group();
-  rocket.add(booster);
-
-  const x = side * 1.13;
-
-  // Main booster casing
-  cylinder(
-    booster,
-    0.39,
-    0.39,
-    15.5,
-    white,
-    x,
-    10.0,
-    0,
-    64
-  );
-
-  // Rounded nose
-  const nose = new THREE.Mesh(
-    new THREE.ConeGeometry(0.39, 1.5, 48),
-    whitePanel
-  );
-
-  nose.position.set(x, 18.5, 0);
-  nose.castShadow = true;
-  booster.add(nose);
-
-  // Nose base ring
-  torus(booster, 0.39, 0.035, metal, x, 17.8, 0);
-
-  // Lower skirt
-  cylinder(
-    booster,
-    0.42,
-    0.39,
-    0.8,
-    whitePanel,
-    x,
-    2.25,
-    0
-  );
-
-  // Booster nozzle assembly
-  cylinder(
-    booster,
-    0.19,
-    0.33,
-    1.15,
-    black,
-    x,
-    1.35,
-    0
-  );
-
-  cylinder(
-    booster,
-    0.16,
-    0.24,
-    0.35,
-    metal,
-    x,
-    0.65,
-    0
-  );
-
-  // Nozzle interior
-  cylinder(
-    booster,
-    0.12,
-    0.16,
-    0.08,
-    black,
-    x,
-    0.46,
-    0
-  );
-
-  // Booster circumferential bands
-  for (let y = 3; y < 17; y += 2.4) {
-    torus(
-      booster,
-      0.394,
-      0.018,
-      silver,
-      x,
-      y,
-      0
-    );
-  }
-
-  // Longitudinal casing details
-  for (let i = 0; i < 8; i++) {
-    const angle = i * Math.PI * 2 / 8;
-
-    const px = x + Math.cos(angle) * 0.395;
-    const pz = Math.sin(angle) * 0.395;
-
-    const rib = box(
-      booster,
-      0.018,
-      11,
-      0.018,
-      whitePanel,
-      px,
-      10,
-      pz
-    );
-
-    rib.rotation.y = -angle;
-  }
-
-  // Attachment hardware
-  for (const y of [5, 12]) {
-    box(
-      booster,
-      0.3,
-      0.4,
-      0.45,
-      metal,
-      x - side * 0.12,
-      y,
-      0
-    );
-  }
-
-  // Booster panel markings
-  box(
-    booster,
-    0.03,
-    1.8,
-    0.02,
-    whitePanel,
-    x,
-    14,
-    0.4
-  );
-
-  // Small rivet rows
-  for (let y = 4; y < 17; y += 0.8) {
-    sphere(
-      booster,
-      0.012,
-      silver,
-      x,
-      y,
-      0.397
-    );
-  }
-
-  boosters.push(booster);
-}
-
-buildBooster(-1);
-buildBooster(1);
-
-/* =========================================
-   BOOSTER ATTACHMENT STRUCTURE
-========================================= */
-
-for (const side of [-1, 1]) {
-  const x = side * 0.92;
-
-  box(
-    rocket,
-    0.55,
-    0.38,
-    0.4,
-    metal,
-    x,
-    6.0,
-    0
-  );
-
-  box(
-    rocket,
-    0.55,
-    0.38,
-    0.4,
-    metal,
-    x,
-    14.0,
-    0
-  );
-
-  // Reinforcement struts
-  const strut = cylinder(
-    rocket,
-    0.055,
-    0.055,
-    1.2,
-    silver,
-    side * 1.0,
-    9.8,
-    0.1,
-    12
-  );
-
-  strut.rotation.z = side * 0.25;
-}
-
-/* =========================================
-   UPPER STAGE
-========================================= */
-
-const upper = new THREE.Group();
-rocket.add(upper);
-
-// Interstage
-cylinder(
-  upper,
-  0.65,
-  0.65,
-  1.3,
-  white,
-  0,
-  20.8,
-  0
-);
-
-// Interstage black separation band
-cylinder(
-  upper,
-  0.66,
-  0.66,
-  0.18,
-  black,
-  0,
-  20.15,
-  0
-);
-
-// Interstage panel seams
-for (let i = 0; i < 12; i++) {
-  const a = i * Math.PI * 2 / 12;
-
-  box(
-    upper,
-    0.04,
-    1.0,
-    0.035,
-    silver,
-    Math.cos(a) * 0.66,
-    20.8,
-    Math.sin(a) * 0.66
-  );
-}
-
-// Upper stage tank
-cylinder(
-  upper,
-  0.62,
-  0.62,
-  2.7,
-  whitePanel,
-  0,
-  22.8,
-  0
-);
-
-torus(upper, 0.625, 0.025, metal, 0, 21.5, 0);
-torus(upper, 0.625, 0.025, metal, 0, 24.1, 0);
-
-// Upper stage details
-for (let i = 0; i < 8; i++) {
-  const a = i * Math.PI * 2 / 8;
-
-  const panel = box(
-    upper,
-    0.08,
-    1.6,
-    0.025,
-    silver,
-    Math.cos(a) * 0.625,
-    22.8,
-    Math.sin(a) * 0.625
-  );
-
-  panel.rotation.y = -a;
-}
-
-// Upper stage nozzle
-cylinder(
-  upper,
-  0.13,
-  0.25,
-  0.85,
-  black,
-  0,
-  20.0,
-  0
-);
-
-/* =========================================
-   ORION SERVICE MODULE
-========================================= */
-
-const orion = new THREE.Group();
-rocket.add(orion);
-
-// Service module body
-cylinder(
-  orion,
-  0.7,
-  0.7,
-  1.0,
-  white,
-  0,
-  24.9,
-  0,
-  64
-);
-
-// Module end rings
-torus(orion, 0.7, 0.045, metal, 0, 24.4, 0);
-torus(orion, 0.7, 0.045, metal, 0, 25.4, 0);
-
-// Solar panel supports
-for (const side of [-1, 1]) {
-  const support = box(
-    orion,
-    1.5,
-    0.06,
-    0.06,
-    metal,
-    side * 1.0,
-    24.9,
-    0
-  );
-}
-
-// Four solar panel wings
-for (let i = 0; i < 4; i++) {
-  const angle = i * Math.PI / 2;
-
-  const panelGroup = new THREE.Group();
-  panelGroup.position.set(0, 24.9, 0);
-  panelGroup.rotation.y = angle;
-  orion.add(panelGroup);
-
-  box(
-    panelGroup,
-    1.5,
-    0.04,
-    0.55,
-    darkMetal,
-    1.3,
-    0,
-    0
-  );
-
-  // Panel cells
-  for (let j = 0; j < 5; j++) {
-    box(
-      panelGroup,
-      0.015,
-      0.045,
-      0.53,
-      makeMaterial(0x39729d, 0.25, 0.55),
-      0.65 + j * 0.29,
-      0.025,
-      0
-    );
-  }
-
-  // Fine grid lines
-  for (let j = 0; j < 6; j++) {
-    box(
-      panelGroup,
-      0.015,
-      0.045,
-      0.55,
-      silver,
-      0.62 + j * 0.28,
-      0.026,
-      0
-    );
-  }
-}
-
-/* =========================================
-   ORION CREW CAPSULE
-========================================= */
-
-const capsule = new THREE.Group();
-rocket.add(capsule);
-
-// Capsule lower heat shield
-const heatShield = new THREE.Mesh(
-  new THREE.CylinderGeometry(
-    0.55,
-    0.7,
-    0.45,
-    64
-  ),
-  darkMetal
-);
-
-heatShield.position.y = 25.65;
-heatShield.castShadow = true;
-capsule.add(heatShield);
-
-// Capsule shell
-const capsuleBody = new THREE.Mesh(
-  new THREE.ConeGeometry(0.58, 1.1, 64),
-  white
-);
-
-capsuleBody.position.y = 26.3;
-capsuleBody.castShadow = true;
-capsule.add(capsuleBody);
-
-// Capsule upper rounded cap
-const capsuleCap = new THREE.Mesh(
-  new THREE.SphereGeometry(
-    0.58,
-    48,
-    32,
-    0,
-    Math.PI * 2,
-    0,
-    Math.PI / 2
-  ),
-  whitePanel
-);
-
-capsuleCap.position.y = 26.85;
-capsule.add(capsuleCap);
-
-// Windows
-for (let i = 0; i < 4; i++) {
-  const angle = i * Math.PI / 2;
-
-  const windowMesh = sphere(
-    capsule,
-    0.09,
-    glass,
-    Math.cos(angle) * 0.42,
-    26.3,
-    Math.sin(angle) * 0.42
-  );
-
-  windowMesh.scale.set(1, 0.8, 0.35);
-  windowMesh.rotation.y = -angle;
-}
-
-// Capsule lower rim
-torus(capsule, 0.58, 0.035, metal, 0, 25.9, 0);
-
-/* =========================================
-   LAUNCH ABORT SYSTEM
-========================================= */
-
-const abort = new THREE.Group();
-rocket.add(abort);
-
-// Tower mast
-cylinder(
-  abort,
-  0.045,
-  0.045,
-  2.5,
-  white,
-  0,
-  28.5,
-  0,
-  16
-);
-
-// Abort motor housing
-cylinder(
-  abort,
-  0.16,
-  0.2,
-  0.65,
-  white,
-  0,
-  29.7,
-  0,
-  24
-);
-
-// Abort fins
-for (let i = 0; i < 4; i++) {
-  const angle = i * Math.PI / 2;
-
-  const fin = box(
-    abort,
-    0.05,
-    0.8,
-    0.42,
-    whitePanel,
-    Math.cos(angle) * 0.18,
-    29.2,
-    Math.sin(angle) * 0.18
-  );
-
-  fin.rotation.y = -angle;
-}
-
-/* =========================================
-   RS-25 ENGINE SECTION
-========================================= */
-
-const engineSection = new THREE.Group();
-rocket.add(engineSection);
-
-const enginePositions = [
-  [-0.31, -0.31],
-  [0.31, -0.31],
-  [-0.31, 0.31],
-  [0.31, 0.31]
-];
-
-for (const [x, z] of enginePositions) {
-  // Engine mounting structure
-  cylinder(
-    engineSection,
-    0.19,
-    0.22,
-    0.5,
-    darkMetal,
-    x,
-    0.8,
-    z,
-    32
-  );
-
-  // Nozzle bell
-  const nozzle = new THREE.Mesh(
-    new THREE.CylinderGeometry(
-      0.16,
-      0.34,
-      0.9,
-      48,
-      1,
-      true
-    ),
-    new THREE.MeshStandardMaterial({
-      color: 0x697680,
-      metalness: 0.85,
-      roughness: 0.28,
-      side: THREE.DoubleSide
-    })
-  );
-
-  nozzle.position.set(x, 0.25, z);
-  nozzle.castShadow = true;
-  engineSection.add(nozzle);
-
-  // Nozzle inner opening
-  cylinder(
-    engineSection,
-    0.15,
-    0.15,
-    0.035,
-    black,
-    x,
-    -0.2,
-    z,
-    32
-  );
-
-  // Nozzle outer rim
-  torus(
-    engineSection,
-    0.34,
-    0.035,
-    metal,
-    x,
-    -0.2,
-    z
-  );
-
-  // Internal nozzle detail
-  cylinder(
-    engineSection,
-    0.08,
-    0.12,
-    0.1,
-    darkMetal,
-    x,
-    -0.12,
-    z,
-    24
-  );
-
-  // Small cooling pipes
-  for (let i = 0; i < 5; i++) {
-    const angle = i * Math.PI * 2 / 5;
-
-    const pipe = cylinder(
-      engineSection,
-      0.018,
-      0.018,
-      0.45,
-      silver,
-      x + Math.cos(angle) * 0.19,
-      0.45,
-      z + Math.sin(angle) * 0.19,
-      8
-    );
-
-    pipe.rotation.z = 0.1;
-  }
-}
-
-/* =========================================
-   ENGINE MOUNTING FRAME
-========================================= */
-
-for (let i = 0; i < 4; i++) {
-  const angle = i * Math.PI / 2;
-
-  const beam = box(
-    engineSection,
-    0.11,
-    0.65,
-    1.1,
-    metal,
-    Math.cos(angle) * 0.42,
-    1.0,
-    Math.sin(angle) * 0.42
-  );
-
-  beam.rotation.y = -angle;
-}
-
-/* =========================================
-   SMALL EXTERNAL DETAILS
-========================================= */
-
-// Fine attachment hardware
-for (const side of [-1, 1]) {
-  for (let y = 4; y < 17; y += 1.1) {
-    const x = side * 0.835;
-
-    sphere(
-      core,
-      0.025,
-      silver,
-      x,
-      y,
-      0
-    );
-  }
-}
-
-// Core stage small cable brackets
-for (let i = 0; i < 20; i++) {
-  const a = i * Math.PI * 2 / 20;
-
-  const bracket = box(
-    core,
-    0.05,
-    0.14,
-    0.05,
-    darkMetal,
-    Math.cos(a) * 0.85,
-    8 + Math.sin(i) * 0.4,
-    Math.sin(a) * 0.85
-  );
-
-  bracket.rotation.y = -a;
-}
-
-// Engine section structural bolts
-for (let i = 0; i < 32; i++) {
-  const a = i * Math.PI * 2 / 32;
-
-  sphere(
-    engineSection,
-    0.025,
-    silver,
-    Math.cos(a) * 0.9,
-    1.4,
-    Math.sin(a) * 0.9
-  );
-}
-
-/* =========================================
-   DISPLAY PLATFORM
-========================================= */
-
-const platform = new THREE.Mesh(
-  new THREE.CylinderGeometry(
-    5.5,
-    5.8,
-    0.35,
-    96
-  ),
-  makeMaterial(0x151d27, 0.55, 0.65)
-);
-
-platform.position.y = -0.65;
-platform.receiveShadow = true;
-scene.add(platform);
-
-torus(
-  scene,
-  5.45,
-  0.035,
-  metal,
-  0,
-  -0.45,
-  0
-);
-
-// Small platform lights
-for (let i = 0; i < 32; i++) {
-  const a = i * Math.PI * 2 / 32;
-
-  sphere(
-    scene,
-    0.045,
-    new THREE.MeshBasicMaterial({
-      color: 0x54bfff
-    }),
-    Math.cos(a) * 5.25,
-    -0.43,
-    Math.sin(a) * 5.25
-  );
-}
-
-// Ground plane
+// GROUND
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(200, 200),
-  makeMaterial(0x080d14, 0.85)
+ new THREE.PlaneGeometry(1000,1000),
+ new THREE.MeshStandardMaterial({color:0x101923,roughness:1})
 );
-
-ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.85;
-ground.receiveShadow = true;
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.12;
+ground.receiveShadow=true;
 scene.add(ground);
 
-/* =========================================
-   BACKGROUND STARS
-========================================= */
+// STARS
+const starGeometry=new THREE.BufferGeometry();
+const starPositions=[];
+for(let i=0;i<1800;i++){
+ starPositions.push(
+  (Math.random()-.5)*700,
+  Math.random()*300+20,
+  (Math.random()-.5)*700
+ );
+}
+starGeometry.setAttribute(
+ "position",new THREE.Float32BufferAttribute(starPositions,3)
+);
+const stars=new THREE.Points(
+ starGeometry,
+ new THREE.PointsMaterial({color:0xc8e4ff,size:.65})
+);
+scene.add(stars);
 
-const starCount = 2500;
-const starPositions = [];
+// LAUNCH PAD
+const pad=new THREE.Group();
+scene.add(pad);
 
-for (let i = 0; i < starCount; i++) {
-  const radius = 45 + Math.random() * 90;
+cylinder(pad,7,7,.6,dark,0,.1,0,48);
+cylinder(pad,5.5,5.5,.3,metal,0,.5,0,48);
+cylinder(pad,4.8,4.8,.12,black,0,.72,0,48);
 
-  const theta = Math.random() * Math.PI * 2;
-  const phi = Math.acos(2 * Math.random() - 1);
-
-  starPositions.push(
-    radius * Math.sin(phi) * Math.cos(theta),
-    radius * Math.cos(phi) + 12,
-    radius * Math.sin(phi) * Math.sin(theta)
-  );
+for(let i=0;i<8;i++){
+ const a=i*Math.PI/4;
+ const x=Math.cos(a)*5.8;
+ const z=Math.sin(a)*5.8;
+ box(pad,.35,1.4,.35,metal,x,1,z);
+ box(pad,1.1,.2,1.1,dark,x,1.8,z);
 }
 
-const starGeometry = new THREE.BufferGeometry();
+// Flame trench
+box(pad,5,.35,10,dark,0,.5,4);
+box(pad,3,.15,7,black,0,.75,4);
 
-starGeometry.setAttribute(
-  "position",
-  new THREE.Float32BufferAttribute(
-    starPositions,
-    3
-  )
+// Tower
+const tower=new THREE.Group();
+pad.add(tower);
+for(const x of [-3.7,3.7]){
+ for(const z of [-1.3,1.3]){
+  box(tower,.22,19,.22,metal,x,9.5,z);
+ }
+}
+for(let y=2;y<19;y+=2.5){
+ box(tower,7.6,.16,.16,metal,0,y,-1.3);
+ box(tower,.16,.16,2.6,metal,0,y,0);
+}
+for(let y=3;y<18;y+=3){
+ box(tower,7.2,.12,.12,dark,0,y,0);
+}
+
+// ROCKET
+const rocket=new THREE.Group();
+scene.add(rocket);
+
+// Core stage
+cylinder(rocket,.66,.66,14,orange,0,8,0,48);
+cylinder(rocket,.68,.68,.35,metal,0,1,0);
+cylinder(rocket,.67,.67,.4,dark,0,15.1,0);
+
+// Tank bands
+for(let y=2;y<14;y+=2.1){
+ cylinder(rocket,.674,.674,.055,metal,0,y,0,48);
+}
+
+// Core stage panels
+for(let y=3;y<14;y+=1.1){
+ box(rocket,.035,.45,.018,metal,.665,y,0);
+}
+
+// Intertank
+cylinder(rocket,.72,.72,.8,white,0,15.65,0);
+cylinder(rocket,.68,.68,.18,dark,0,16.15,0);
+
+// Upper stage
+cylinder(rocket,.57,.57,3.2,white,0,17.9,0,40);
+cylinder(rocket,.58,.58,.12,metal,0,16.35,0);
+
+// Orion service module
+cylinder(rocket,.53,.53,1.25,metal,0,20.15,0);
+cylinder(rocket,.53,.53,.13,dark,0,20.8,0);
+
+// Orion capsule
+cylinder(rocket,.48,.28,.9,white,0,21.2,0,40);
+const capsuleTop=new THREE.Mesh(
+ new THREE.SphereGeometry(.34,32,20,0,Math.PI*2,0,Math.PI/2),
+ white
 );
+capsuleTop.position.y=21.65;
+rocket.add(capsuleTop);
 
-const starField = new THREE.Points(
-  starGeometry,
-  new THREE.PointsMaterial({
-    color: 0xb9d8ff,
-    size: 0.12,
-    transparent: true,
-    opacity: 0.8
-  })
-);
+// Capsule window
+sphere(rocket,.095,dark,0,21.2,.455);
 
-scene.add(starField);
+// Abort tower
+cylinder(rocket,.08,.08,1.8,dark,0,22.65,0);
+for(let i=0;i<4;i++){
+ const a=i*Math.PI/2;
+ const x=Math.cos(a)*.17;
+ const z=Math.sin(a)*.17;
+ box(rocket,.07,.9,.07,metal,x,22.55,z);
+}
+cylinder(rocket,.025,.025,1.2,metal,0,23.55,0);
 
-/* =========================================
-   ANIMATION
-========================================= */
+// Solid rocket boosters
+for(const x of [-1.05,1.05]){
+ cylinder(rocket,.3,.3,13.4,white,x,7.5,0,32);
+ cylinder(rocket,.3,.3,.3,dark,x,1,0);
+ cylinder(rocket,.3,.3,.25,metal,x,14.25,0);
+ // Nose cones
+ const nose=new THREE.Mesh(
+  new THREE.ConeGeometry(.3,.8,32),white
+ );
+ nose.position.set(x,14.8,0);
+ rocket.add(nose);
+ // Booster bands
+ for(let y=2;y<14;y+=2.2){
+  cylinder(rocket,.306,.306,.06,metal,x,y,0,32);
+ }
+ // Booster nozzle
+ cylinder(rocket,.22,.3,.7,dark,x,.35,0);
+}
 
-function animate() {
-  requestAnimationFrame(animate);
+// Booster attachment struts
+for(const x of [-.82,.82]){
+ for(const y of [4,10,13]){
+  box(rocket,.5,.25,.35,metal,x,y,0);
+ }
+}
 
-  controls.update();
+// RS-25 engine section and four engine bells
+for(const x of [-.34,.34]){
+ for(const z of [-.34,.34]){
+  cylinder(rocket,.14,.23,.75,dark,x,.35,z,24);
+  cylinder(rocket,.23,.14,.38,metal,x,-.15,z,24);
+ }
+}
 
-  renderer.render(scene, camera);
+// Small surface details
+for(let i=0;i<12;i++){
+ const y=2+i*.9;
+ sphere(rocket,.035,metal,.68,y,0);
+}
+
+// Solar panels on service module
+for(const side of [-1,1]){
+ const panel=box(rocket,.08,.9,2.7,dark,side*1.2,20.1,0);
+ panel.rotation.z=side*.08;
+ for(let i=0;i<5;i++){
+  box(rocket,.04,.82,.025,metal,side*1.2,20.1,-1.05+i*.52);
+ }
+ box(rocket,.12,.12,1.3,metal,side*.65,20.1,0);
+}
+
+// Flame effects
+const flameMaterial=new THREE.MeshBasicMaterial({
+ color:0xff8a19,transparent:true,opacity:.9
+});
+const innerFlameMaterial=new THREE.MeshBasicMaterial({
+ color:0xffe7a0,transparent:true,opacity:.95
+});
+const flames=new THREE.Group();
+rocket.add(flames);
+
+for(const x of [-1.05,-.34,.34,1.05]){
+ const outer=new THREE.Mesh(
+  new THREE.ConeGeometry(x===-.34||x===.34?.25:.3,3.7,24),
+  flameMaterial
+ );
+ outer.rotation.x=Math.PI;
+ outer.position.set(x,-2.15,0);
+ flames.add(outer);
+
+ const inner=new THREE.Mesh(
+  new THREE.ConeGeometry(.12,2.7,20),
+  innerFlameMaterial
+ );
+ inner.rotation.x=Math.PI;
+ inner.position.set(x,-1.75,0);
+ flames.add(inner);
+}
+flames.visible=false;
+
+// SMOKE PARTICLES
+const smokeParticles=[];
+const smokeMaterial=new THREE.MeshStandardMaterial({
+ color:0xb9c2c9,transparent:true,opacity:.22,
+ roughness:1,depthWrite:false
+});
+const smokeGeometry=new THREE.SphereGeometry(1,8,8);
+
+function createSmoke(){
+ for(let i=0;i<180;i++){
+  const mesh=new THREE.Mesh(smokeGeometry,smokeMaterial.clone());
+  mesh.scale.setScalar(.35+Math.random()*.8);
+  mesh.visible=false;
+  scene.add(mesh);
+  smokeParticles.push({
+   mesh,
+   velocity:new THREE.Vector3(
+    (Math.random()-.5)*.035,
+    .025+Math.random()*.07,
+    (Math.random()-.5)*.035
+   ),
+   life:0
+  });
+ }
+}
+createSmoke();
+
+function emitSmoke(){
+ for(let i=0;i<5;i++){
+  const p=smokeParticles.find(p=>!p.mesh.visible);
+  if(!p)continue;
+  p.mesh.visible=true;
+  p.life=1+Math.random()*2;
+  p.mesh.position.set(
+   (Math.random()-.5)*2.5,
+   .5+Math.random()*1.5,
+   (Math.random()-.5)*2.5
+  );
+  p.mesh.scale.setScalar(.4+Math.random()*.8);
+ }
+}
+
+function updateSmoke(dt){
+ for(const p of smokeParticles){
+  if(!p.mesh.visible)continue;
+  p.life-=dt;
+  p.mesh.position.addScaledVector(p.velocity,dt*12);
+  p.mesh.scale.multiplyScalar(1+dt*.3);
+  p.mesh.material.opacity=Math.max(0,p.life*.13);
+  if(p.life<=0)p.mesh.visible=false;
+ }
+}
+
+// LAUNCH STATE
+let state="ready";
+let countdown=10;
+let elapsed=0;
+let altitude=0;
+let velocity=0;
+let paused=false;
+let smokeTimer=0;
+let launchTime=0;
+
+const countEl=document.getElementById("count");
+const messageEl=document.getElementById("message");
+const statusEl=document.getElementById("status");
+const altitudeEl=document.getElementById("altitude");
+const speedEl=document.getElementById("speed");
+const launchButton=document.getElementById("launch");
+const pauseButton=document.getElementById("pause");
+
+function setMessage(text){
+ messageEl.textContent=text;
+}
+
+function launch(){
+ if(state==="countdown"||state==="flight")return;
+ state="countdown";
+ countdown=10;
+ elapsed=0;
+ altitude=0;
+ velocity=0;
+ rocket.position.y=0;
+ flames.visible=false;
+ launchButton.disabled=true;
+ statusEl.textContent="AUTOMATED LAUNCH SEQUENCE";
+ countEl.textContent="T−10";
+ setMessage("Launch sequence initiated.");
+}
+
+function reset(){
+ state="ready";
+ countdown=10;
+ elapsed=0;
+ altitude=0;
+ velocity=0;
+ paused=false;
+ rocket.position.y=0;
+ flames.visible=false;
+ launchButton.disabled=false;
+ pauseButton.textContent="PAUSE";
+ statusEl.textContent="LAUNCH CONTROL";
+ countEl.textContent="READY";
+ setMessage("Systems ready. Awaiting launch command.");
+ altitudeEl.textContent="0 m";
+ speedEl.textContent="0 m/s";
+ controls.target.set(0,10,0);
+ camera.position.set(29,18,34);
+}
+
+function togglePause(){
+ if(state==="ready"||state==="complete")return;
+ paused=!paused;
+ pauseButton.textContent=paused?"RESUME":"PAUSE";
+ setMessage(paused?"Simulation paused.":"Simulation resumed.");
+}
+
+launchButton.addEventListener("click",launch);
+pauseButton.addEventListener("click",togglePause);
+document.getElementById("reset").addEventListener("click",reset);
+
+// KEYBOARD
+addEventListener("keydown",e=>{
+ if(e.code==="Space"){
+  e.preventDefault();
+  if(state==="ready")launch();
+  else togglePause();
+ }
+ if(e.key.toLowerCase()==="r")reset();
+});
+
+// ANIMATION
+const clock=new THREE.Clock();
+let lastSmoke=0;
+
+function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const time=clock.elapsedTime;
+
+ if(!paused){
+  // Countdown
+  if(state==="countdown"){
+   elapsed+=dt;
+   const remaining=Math.max(0,10-elapsed);
+   countEl.textContent="T−"+Math.ceil(remaining);
+
+   if(remaining<=5){
+    statusEl.textContent="FINAL COUNTDOWN";
+    setMessage("Final launch checks in progress...");
+   }
+   if(remaining<=3){
+    flames.visible=true;
+    setMessage("ENGINE IGNITION SEQUENCE.");
+    emitSmoke();
+   }
+   if(remaining<=0){
+    state="flight";
+    launchTime=0;
+    statusEl.textContent="LIFTOFF";
+    countEl.textContent="LIFTOFF!";
+    setMessage("MAX ROCKET BLAST — WE HAVE LIFTOFF!");
+   }
+  }
+
+  // Flight
+  if(state==="flight"){
+   launchTime+=dt;
+
+   // Smooth acceleration for visual effect
+   const acceleration=launchTime<2?1.5:launchTime<7?3.2:2.2;
+   velocity+=acceleration*dt;
+   altitude+=velocity*dt;
+
+   rocket.position.y=altitude*.035;
+
+   countEl.textContent="ASCENDING";
+   statusEl.textContent="POWERED FLIGHT";
+
+   altitudeEl.textContent=Math.round(altitude)+" m";
+   speedEl.textContent=Math.round(velocity)+" m/s";
+
+   flames.visible=true;
+
+   // Follow the rocket with the camera
+   const targetY=10+rocket.position.y;
+   controls.target.y+=(targetY-controls.target.y)*Math.min(1,dt*.8);
+   camera.position.y+=(targetY+8-camera.position.y)*Math.min(1,dt*.45);
+
+   if(launchTime<8){
+    smokeTimer+=dt;
+    if(smokeTimer>.045){
+     emitSmoke();
+     smokeTimer=0;
+    }
+   }
+
+   // Flight camera zooms out slightly
+   if(launchTime>8){
+    camera.position.z+=dt*.5;
+    camera.position.x+=dt*.15;
+   }
+
+   if(altitude>2500){
+    state="complete";
+    statusEl.textContent="ASCENT COMPLETE";
+    countEl.textContent="MISSION ASCENT";
+    setMessage("Vehicle continues on its simulated ascent.");
+    flames.visible=true;
+   }
+  }
+
+  updateSmoke(dt);
+ }
+
+ // Engine flame flicker
+ const flicker=1+Math.sin(time*19)*.08+Math.sin(time*31)*.04;
+ flames.scale.set(1,flicker,1);
+
+ controls.update();
+ renderer.render(scene,camera);
 }
 
 animate();
 
-/* =========================================
-   RESIZE
-========================================= */
-
-window.addEventListener("resize", () => {
-  camera.aspect =
-    window.innerWidth / window.innerHeight;
-
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 2)
-  );
+addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-
-/* =========================================
-   READY
-========================================= */
-
-document.getElementById("loading").style.display = "none";
-
-console.log("SLS 3D ROCKET MODEL READY");
 </script>
-
 </body>
 </html>
