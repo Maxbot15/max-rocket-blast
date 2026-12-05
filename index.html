@@ -2,231 +2,2119 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-  <meta name="theme-color" content="#050b15">
-  <title>MAX ROCKET BLAST | SLS ULTIMATE</title>
-  <link rel="stylesheet" href="./style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#050b16">
+<title>MAX ROCKET BLAST - SLS ULTIMATE</title>
 
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+
+<style>
+:root {
+  --bg:#050b16;
+  --panel:rgba(7,17,33,.94);
+  --line:#214563;
+  --blue:#54bdff;
+  --text:#eaf5ff;
+  --muted:#8ca9c3;
+  --green:#56e0a0;
+  --orange:#ffad55;
+  --red:#ff6262;
+}
+* { box-sizing:border-box; }
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+}
+button,input { font:inherit; }
+#app {
+  width:100%;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+}
+header {
+  height:58px;
+  flex-shrink:0;
+  background:#071426;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 18px;
+  z-index:10;
+}
+.logo {
+  font-weight:900;
+  font-size:17px;
+  letter-spacing:2px;
+  color:var(--blue);
+}
+.logo small {
+  display:block;
+  font-size:9px;
+  color:#7897b2;
+  letter-spacing:3px;
+  margin-top:3px;
+}
+.headerRight {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:10px;
+  color:var(--muted);
+}
+.statusDot {
+  width:8px;
+  height:8px;
+  display:inline-block;
+  border-radius:50%;
+  background:var(--green);
+  margin-right:5px;
+  box-shadow:0 0 10px var(--green);
+}
+#main {
+  flex:1;
+  min-height:0;
+  position:relative;
+}
+#view {
+  position:absolute;
+  inset:0;
+}
+#view canvas {
+  width:100%;
+  height:100%;
+  display:block;
+}
+.panel {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:9px;
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 30px #0005;
+}
+#telemetry {
+  position:absolute;
+  top:13px;
+  left:13px;
+  width:215px;
+  padding:13px;
+  pointer-events:none;
+}
+#mission {
+  position:absolute;
+  top:13px;
+  right:13px;
+  width:220px;
+  padding:13px;
+  pointer-events:none;
+}
+.panelTitle {
+  color:var(--blue);
+  font-weight:bold;
+  letter-spacing:2px;
+  font-size:10px;
+  margin-bottom:12px;
+}
+.metric {
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  margin:9px 0;
+  font-size:11px;
+  color:var(--muted);
+}
+.metric strong {
+  color:#fff;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+}
+.rule {
+  height:1px;
+  background:#24415a;
+  margin:10px 0;
+}
+.meter {
+  height:5px;
+  border-radius:10px;
+  background:#1a2d40;
+  overflow:hidden;
+  margin-top:5px;
+}
+.meter div {
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#087ac0,#65d4ff);
+  transition:width .2s;
+}
+#missionText {
+  font-size:10px;
+  color:#a9c3d9;
+  line-height:1.5;
+  margin-top:10px;
+}
+#missionText b { color:var(--blue); }
+#warning {
+  color:var(--green);
+  font-weight:bold;
+  font-size:10px;
+  margin-top:9px;
+}
+#bottom {
+  position:absolute;
+  left:50%;
+  bottom:13px;
+  transform:translateX(-50%);
+  width:min(650px,calc(100% - 20px));
+  padding:11px;
+}
+#buttons {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  flex-wrap:wrap;
+}
+button {
+  color:var(--text);
+  background:#10263c;
+  border:1px solid #315875;
+  border-radius:6px;
+  padding:10px 12px;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:.8px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+button:hover:not(:disabled) {
+  background:#194064;
+  border-color:var(--blue);
+}
+button:disabled {
+  opacity:.35;
+  cursor:not-allowed;
+}
+button.primary {
+  background:linear-gradient(135deg,#087fc2,#07528b);
+  border-color:#58c5ff;
+  min-width:150px;
+}
+button.danger {
+  border-color:#814c4c;
+  color:#ffb4b4;
+}
+#throttleRow {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:12px;
+  font-size:10px;
+  color:var(--muted);
+}
+#throttle {
+  flex:1;
+  accent-color:var(--blue);
+  min-width:50px;
+}
+#throttleValue {
+  width:38px;
+  color:white;
+  text-align:right;
+}
+#toast {
+  position:absolute;
+  top:47%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  font-weight:900;
+  font-size:clamp(19px,4vw,36px);
+  letter-spacing:3px;
+  text-shadow:0 2px 20px #000;
+  pointer-events:none;
+  white-space:nowrap;
+}
+#toast small {
+  display:block;
+  font-size:10px;
+  letter-spacing:2px;
+  color:#a9dfff;
+  margin-top:10px;
+}
+#loading {
+  position:absolute;
+  inset:0;
+  z-index:20;
+  background:#050b16;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--blue);
+  letter-spacing:3px;
+  font-size:12px;
+}
+#loading.hidden { display:none; }
+#help {
+  position:absolute;
+  left:15px;
+  bottom:14px;
+  color:#8ba9c2;
+  font-size:9px;
+  pointer-events:none;
+}
+#eventLog {
+  position:absolute;
+  left:13px;
+  bottom:52px;
+  width:215px;
+  max-height:105px;
+  overflow:hidden;
+  padding:9px;
+  font-size:9px;
+  line-height:1.6;
+  color:#9ab5ce;
+  pointer-events:none;
+}
+.logLine { border-bottom:1px solid #1a3044; }
+#eventLog .logLine:first-child { color:#72ceff; }
+#mobileBoost {
+  display:none;
+  position:absolute;
+  right:15px;
+  bottom:145px;
+  width:85px;
+  height:85px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#168acb,#073b68);
+  border:2px solid #7bd4ff;
+  box-shadow:0 0 25px #168acb88;
+  touch-action:none;
+}
+#mobileBoost.active { background:#a64d1d; }
+#cameraLabel {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  color:#ffffff22;
+  font-size:11px;
+  letter-spacing:4px;
+  pointer-events:none;
+}
+@media(max-width:700px) {
+  header { height:51px; padding:0 10px; }
+  .logo { font-size:13px; }
+  .headerRight { font-size:8px; }
+  #telemetry {
+    top:7px;
+    left:7px;
+    width:155px;
+    padding:8px;
+  }
+  #mission {
+    top:7px;
+    right:7px;
+    width:150px;
+    padding:8px;
+  }
+  .panelTitle { font-size:8px; margin-bottom:8px; }
+  .metric { font-size:9px; margin:7px 0; }
+  #missionText { font-size:8px; }
+  #eventLog { display:none; }
+  #bottom {
+    bottom:7px;
+    padding:8px;
+  }
+  button { padding:9px 9px; font-size:9px; }
+  button.primary { min-width:125px; }
+  #help { display:none; }
+  #mobileBoost { display:block; }
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+
+<header>
+  <div class="logo">
+    MAX ROCKET BLAST
+    <small>SLS ULTIMATE MISSION SIMULATOR</small>
+  </div>
+  <div class="headerRight">
+    <span><i class="statusDot"></i> SYSTEM ONLINE</span>
+    <span id="clock">T+ 00:00</span>
+  </div>
+</header>
+
+<main id="main">
+  <div id="view"></div>
+  <div id="loading">INITIALIZING MISSION CONTROL...</div>
+
+  <section id="telemetry" class="panel">
+    <div class="panelTitle">FLIGHT TELEMETRY</div>
+    <div class="metric"><span>MISSION TIME</span><strong id="time">T+ 00:00</strong></div>
+    <div class="metric"><span>ALTITUDE</span><strong id="altitude">0.0 km</strong></div>
+    <div class="metric"><span>VERTICAL SPEED</span><strong id="vertical">0 m/s</strong></div>
+    <div class="metric"><span>HORIZONTAL SPEED</span><strong id="horizontal">0 m/s</strong></div>
+    <div class="metric"><span>TOTAL SPEED</span><strong id="speed">0 m/s</strong></div>
+    <div class="metric"><span>G-FORCE</span><strong id="gforce">1.00 G</strong></div>
+    <div class="metric"><span>APOGEE</span><strong id="apogee">0 km</strong></div>
+    <div class="rule"></div>
+    <div class="metric"><span>FUEL REMAINING</span><strong id="fuel">100%</strong></div>
+    <div class="meter"><div id="fuelBar"></div></div>
+    <div class="metric"><span>THROTTLE</span><strong id="throttleReadout">100%</strong></div>
+    <div class="meter"><div id="throttleBar"></div></div>
+  </section>
+
+  <section id="mission" class="panel">
+    <div class="panelTitle">MISSION CONTROL</div>
+    <div class="metric"><span>VEHICLE</span><strong>SLS BLOCK 1</strong></div>
+    <div class="metric"><span>PAYLOAD</span><strong>ORION</strong></div>
+    <div class="metric"><span>FLIGHT PHASE</span><strong id="phase">PAD</strong></div>
+    <div class="metric"><span>STAGE</span><strong id="stage">READY</strong></div>
+    <div class="metric"><span>ENGINE STATUS</span><strong id="engineStatus">STANDBY</strong></div>
+    <div class="metric"><span>MISSION TARGET</span><strong>EARTH ORBIT</strong></div>
+    <div class="rule"></div>
+    <div id="missionText">
+      <b>ARTEMIS FLIGHT SIMULATION</b><br>
+      Vehicle systems are standing by. Awaiting launch authorization.
+    </div>
+    <div id="warning">ALL SYSTEMS NOMINAL</div>
+  </section>
+
+  <div id="eventLog" class="panel">
+    <div class="panelTitle">FLIGHT EVENTS</div>
+    <div id="logLines"></div>
+  </div>
+
+  <div id="toast">
+    SLS BLOCK 1
+    <small>READY FOR COUNTDOWN</small>
+  </div>
+
+  <div id="cameraLabel"></div>
+  <div id="help">DRAG TO ROTATE • SCROLL TO ZOOM • CAMERA BUTTON TO CHANGE VIEW</div>
+
+  <section id="bottom" class="panel">
+    <div id="buttons">
+      <button class="primary" id="launch">START COUNTDOWN</button>
+      <button id="pause" disabled>PAUSE</button>
+      <button id="reset">RESET</button>
+      <button id="camera">CHASE CAMERA</button>
+      <button id="warp">TIME ×1</button>
+      <button id="sound">SOUND OFF</button>
+    </div>
+    <div id="throttleRow">
+      <span>ENGINE THROTTLE</span>
+      <input id="throttle" type="range" min="0" max="100" value="100">
+      <strong id="throttleValue">100%</strong>
+    </div>
+  </section>
+
+  <button id="mobileBoost">BOOST</button>
+</main>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+/* =========================================================
+   MAX ROCKET BLAST - SLS ULTIMATE
+   Single-file educational spaceflight game
+   ========================================================= */
+
+/* ---------- DOM HELPERS ---------- */
+
+const $ = id => document.getElementById(id);
+
+const clamp = (value,min,max) =>
+  Math.max(min,Math.min(max,value));
+
+const lerp = (a,b,t) => a+(b-a)*t;
+
+const fmtTime = seconds => {
+  const s=Math.floor(seconds);
+  const minutes=Math.floor(s/60).toString().padStart(2,"0");
+  const secs=(s%60).toString().padStart(2,"0");
+  return `${minutes}:${secs}`;
+};
+
+const fmtNumber = value =>
+  Math.round(value).toLocaleString("en-US");
+
+/* ---------- THREE.JS SCENE ---------- */
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x071426);
+scene.fog = new THREE.FogExp2(0x071426,0.001);
+
+const camera = new THREE.PerspectiveCamera(
+  48,
+  window.innerWidth/window.innerHeight,
+  0.1,
+  200000
+);
+
+camera.position.set(18,13,29);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:"high-performance"
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+
+$("view").appendChild(renderer.domElement);
+
+/* ---------- LIGHTING ---------- */
+
+const ambient = new THREE.HemisphereLight(
+  0xb8dfff,
+  0x28313b,
+  2
+);
+scene.add(ambient);
+
+const sunlight = new THREE.DirectionalLight(0xffffff,3);
+sunlight.position.set(-30,50,30);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(2048,2048);
+scene.add(sunlight);
+
+const launchLight = new THREE.PointLight(0xffa34d,3,50);
+launchLight.position.set(0,3,0);
+scene.add(launchLight);
+
+/* ---------- MATERIALS ---------- */
+
+function material(color,roughness=.65,metalness=0) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness,
+    metalness
+  });
+}
+
+const materials = {
+  white:material(0xe6e9ec,.45),
+  white2:material(0xcbd4dc,.45),
+  orange:material(0xc87932,.75),
+  black:material(0x20252c,.55,.4),
+  dark:material(0x101820,.7),
+  metal:material(0x9daab5,.28,.8),
+  silver:material(0xc8d0d7,.3,.75),
+  blue:material(0x174c75,.4,.5),
+  gold:material(0xb88c48,.4,.65)
+};
+
+/* ---------- GEOMETRY HELPERS ---------- */
+
+function addCylinder(parent,rTop,rBottom,height,mat,x,y,z,segments=32) {
+  const mesh=new THREE.Mesh(
+    new THREE.CylinderGeometry(
+      rTop,rBottom,height,segments
+    ),
+    mat
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function addBox(parent,w,h,d,mat,x,y,z) {
+  const mesh=new THREE.Mesh(
+    new THREE.BoxGeometry(w,h,d),
+    mat
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function addSphere(parent,r,mat,x,y,z) {
+  const mesh=new THREE.Mesh(
+    new THREE.SphereGeometry(r,24,16),
+    mat
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  parent.add(mesh);
+  return mesh;
+}
+
+/* =========================================================
+   SLS ROCKET MODEL
+   ========================================================= */
+
+const rocket = new THREE.Group();
+scene.add(rocket);
+
+const coreStage = new THREE.Group();
+const boosterStage = new THREE.Group();
+const upperStage = new THREE.Group();
+const payloadGroup = new THREE.Group();
+
+rocket.add(
+  coreStage,
+  boosterStage,
+  upperStage,
+  payloadGroup
+);
+
+/* ---------- CORE STAGE ---------- */
+
+function buildCoreStage() {
+  // Main orange core tank
+  addCylinder(
+    coreStage,.44,.44,7.5,
+    materials.orange,0,4.25,0,48
+  );
+
+  // Tank upper and lower bands
+  addCylinder(
+    coreStage,.45,.45,.12,
+    materials.silver,0,.52,0,48
+  );
+
+  addCylinder(
+    coreStage,.45,.45,.12,
+    materials.silver,0,7.98,0,48
+  );
+
+  // White intertank section
+  addCylinder(
+    coreStage,.44,.44,.55,
+    materials.white,0,8.3,0,48
+  );
+
+  // Lower engine skirt
+  addCylinder(
+    coreStage,.55,.44,.55,
+    materials.white2,0,.45,0,48
+  );
+
+  // Dark engine mounting section
+  addCylinder(
+    coreStage,.55,.52,.3,
+    materials.black,0,.12,0,48
+  );
+
+  // Four engine bells
+  const enginePositions=[
+    [-.23,-.23],
+    [.23,-.23],
+    [-.23,.23],
+    [.23,.23]
+  ];
+
+  for(const [x,z] of enginePositions) {
+    addCylinder(
+      coreStage,.09,.16,.55,
+      materials.black,x,-.22,z,24
+    );
+
+    addCylinder(
+      coreStage,.07,.10,.12,
+      materials.metal,x,-.52,z,24
+    );
+  }
+
+  // Small tank details
+  for(let i=0;i<8;i++) {
+    const angle=i*Math.PI/4;
+    const x=Math.cos(angle)*.445;
+    const z=Math.sin(angle)*.445;
+
+    addBox(
+      coreStage,.035,.5,.035,
+      materials.silver,x,4,z
+    );
+  }
+
+  // External tank stripe
+  const stripe=addCylinder(
+    coreStage,.447,.447,.09,
+    materials.white,0,4.5,0,48
+  );
+  stripe.material=materials.white2;
+}
+
+/* ---------- SOLID ROCKET BOOSTERS ---------- */
+
+function buildBoosters() {
+  for(const side of [-1,1]) {
+    const x=side*.77;
+
+    // Booster body
+    addCylinder(
+      boosterStage,.29,.32,6.8,
+      materials.white,x,4.1,0,40
+    );
+
+    // Nose section
+    const nose=new THREE.Mesh(
+      new THREE.ConeGeometry(.30,.8,32),
+      materials.white
+    );
+    nose.position.set(x,7.9,0);
+    nose.castShadow=true;
+    boosterStage.add(nose);
+
+    // Booster lower skirt
+    addCylinder(
+      boosterStage,.32,.31,.45,
+      materials.white2,x,.48,0,32
+    );
+
+    // Booster nozzle
+    addCylinder(
+      boosterStage,.11,.22,.55,
+      materials.black,x,.05,0,24
+    );
+
+    // Vertical markings
+    addBox(
+      boosterStage,.018,2.2,.02,
+      materials.white2,x,4.2,.305
+    );
+
+    // Booster attachment points
+    addBox(
+      boosterStage,.24,.22,.35,
+      materials.metal,x,3.2,0
+    );
+
+    addBox(
+      boosterStage,.24,.22,.35,
+      materials.metal,x,5.6,0
+    );
+  }
+}
+
+/* ---------- UPPER STAGE ---------- */
+
+function buildUpperStage() {
+  addCylinder(
+    upperStage,.34,.34,1.7,
+    materials.white,0,9.35,0,40
+  );
+
+  addCylinder(
+    upperStage,.36,.36,.18,
+    materials.silver,0,8.5,0,40
+  );
+
+  addCylinder(
+    upperStage,.35,.35,.14,
+    materials.black,0,10.22,0,40
+  );
+
+  // Upper stage engine
+  addCylinder(
+    upperStage,.12,.24,.65,
+    materials.black,0,8.18,0,32
+  );
+
+  // Orion service module
+  addCylinder(
+    upperStage,.39,.39,.62,
+    materials.white2,0,10.65,0,40
+  );
+
+  // Service module panels
+  for(let i=0;i<4;i++) {
+    const angle=i*Math.PI/2;
+    const x=Math.cos(angle)*.395;
+    const z=Math.sin(angle)*.395;
+
+    const panel=addBox(
+      upperStage,.23,.5,.035,
+      materials.blue,x,10.65,z
+    );
+    panel.rotation.y=-angle;
+  }
+
+  // Orion capsule
+  const capsule=new THREE.Mesh(
+    new THREE.ConeGeometry(.35,.8,40),
+    materials.white
+  );
+  capsule.position.y=11.35;
+  capsule.castShadow=true;
+  upperStage.add(capsule);
+
+  // Capsule base
+  addCylinder(
+    upperStage,.35,.35,.14,
+    materials.black,0,10.95,0,32
+  );
+
+  // Capsule window
+  const windowMaterial=material(0x153957,.15,.6);
+  addSphere(
+    upperStage,.09,windowMaterial,0,11.43,.29
+  );
+
+  // Antenna
+  addCylinder(
+    upperStage,.012,.012,.35,
+    materials.metal,0,11.8,0,8
+  );
+}
+
+/* ---------- ROCKET MARKINGS ---------- */
+
+function buildMarkings() {
+  // Simple visual stripes and attachment detail
+  for(let y=1;y<8;y+=1.5) {
+    addCylinder(
+      coreStage,.444,.444,.035,
+      materials.white2,0,y,0,48
+    );
+  }
+
+  for(let side of [-1,1]) {
+    addBox(
+      boosterStage,.04,.6,.04,
+      materials.dark,side*.77,6.5,.3
+    );
+  }
+}
+
+buildCoreStage();
+buildBoosters();
+buildUpperStage();
+buildMarkings();
+
+/* ---------- ENGINE FLAMES ---------- */
+
+const flameGroup=new THREE.Group();
+rocket.add(flameGroup);
+
+const outerFlameMaterial=new THREE.MeshBasicMaterial({
+  color:0xff8a24,
+  transparent:true,
+  opacity:.9
+});
+
+const innerFlameMaterial=new THREE.MeshBasicMaterial({
+  color:0xd9f5ff,
+  transparent:true,
+  opacity:.9
+});
+
+const flames=[];
+
+for(let i=0;i<5;i++) {
+  const flame=new THREE.Mesh(
+    new THREE.ConeGeometry(
+      i===0?.35:.17,
+      i===0?2.8:2.1,
+      20
+    ),
+    i===0?outerFlameMaterial:innerFlameMaterial
+  );
+
+  flame.rotation.x=Math.PI;
+  flame.position.set(
+    i===0?0:(i%2===0?.22:-.22),
+    i===0?-1.4:-1.1,
+    i===0?0:(i<3?.22:-.22)
+  );
+
+  flame.visible=false;
+  flameGroup.add(flame);
+  flames.push(flame);
+}
+
+/* =========================================================
+   LAUNCH COMPLEX
+   ========================================================= */
+
+const launchPad=new THREE.Group();
+scene.add(launchPad);
+
+// Ground platform
+const ground=addBox(
+  launchPad,35,.5,35,
+  material(0x414b54),0,-.3,0
+);
+ground.receiveShadow=true;
+
+// Concrete pad surface
+addBox(
+  launchPad,22,.15,22,
+  material(0x60686d),0,-.05,0
+);
+
+// Launch platform
+addBox(
+  launchPad,5,.5,5,
+  materials.dark,0,.25,0
+);
+
+// Flame trench
+addBox(
+  launchPad,5,.5,11,
+  material(0x242c35),0,-.15,3.5
+);
+
+// Tower legs
+for(const x of [-5,5]) {
+  for(const z of [-3,3]) {
+    addBox(
+      launchPad,.65,13,.65,
+      materials.metal,x,6.5,z
+    );
+  }
+}
+
+// Tower horizontal platforms
+for(let y=2;y<13;y+=2) {
+  addBox(
+    launchPad,10,.22,7,
+    materials.metal,0,y,0
+  );
+}
+
+// Tower top
+addBox(
+  launchPad,4,1.1,4,
+  materials.dark,0,13.1,0
+);
+
+// Tower diagonal supports
+for(const side of [-1,1]) {
+  const support=addBox(
+    launchPad,.18,12,.18,
+    materials.metal,side*4,6,2
+  );
+  support.rotation.z=side*.15;
+}
+
+// Service arms
+for(const y of [7,9.5,11]) {
+  addBox(
+    launchPad,6,.3,.35,
+    materials.white2,2,y,0
+  );
+}
+
+// Lighting structures
+for(const x of [-12,12]) {
+  addBox(
+    launchPad,.25,5,.25,
+    materials.dark,x,2.5,0
+  );
+
+  const light=new THREE.PointLight(0xffb65e,2,12);
+  light.position.set(x,5,0);
+  scene.add(light);
+}
+
+// Pad details
+for(let x=-8;x<=8;x+=4) {
+  addBox(
+    launchPad,1,.2,1,
+    materials.metal,x,.25,8
+  );
+}
+
+// Small buildings
+for(const x of [-13,13]) {
+  addBox(
+    launchPad,5,2.2,5,
+    material(0x737e87),x,1,10
+  );
+}
+
+/* =========================================================
+   EARTH AND SPACE
+   ========================================================= */
+
+function createEarthTexture() {
+  const canvas=document.createElement("canvas");
+  canvas.width=2048;
+  canvas.height=1024;
+
+  const ctx=canvas.getContext("2d");
+
+  const ocean=ctx.createLinearGradient(0,0,0,1024);
+  ocean.addColorStop(0,"#14385f");
+  ocean.addColorStop(.5,"#17638e");
+  ocean.addColorStop(1,"#0b2447");
+
+  ctx.fillStyle=ocean;
+  ctx.fillRect(0,0,2048,1024);
+
+  // Procedural land-like areas
+  for(let i=0;i<1400;i++) {
+    const x=Math.random()*2048;
+    const y=Math.random()*1024;
+    const w=12+Math.random()*100;
+    const h=5+Math.random()*38;
+
+    ctx.fillStyle=[
+      "#3b704a",
+      "#477c51",
+      "#789064",
+      "#9b9a6d"
+    ][Math.floor(Math.random()*4)];
+
+    ctx.globalAlpha=.3+Math.random()*.4;
+    ctx.beginPath();
+    ctx.ellipse(
+      x,y,w,h,Math.random()*3,
+      0,Math.PI*2
+    );
+    ctx.fill();
+  }
+
+  // Cloud streaks
+  for(let i=0;i<1200;i++) {
+    ctx.fillStyle="rgba(255,255,255,.18)";
+    ctx.beginPath();
+    ctx.ellipse(
+      Math.random()*2048,
+      Math.random()*1024,
+      10+Math.random()*80,
+      2+Math.random()*10,
+      Math.random()*3,
+      0,Math.PI*2
+    );
+    ctx.fill();
+  }
+
+  ctx.globalAlpha=1;
+
+  const texture=new THREE.CanvasTexture(canvas);
+  texture.colorSpace=THREE.SRGBColorSpace;
+  return texture;
+}
+
+const earthRadius=1274;
+
+const earth=new THREE.Mesh(
+  new THREE.SphereGeometry(earthRadius,96,64),
+  new THREE.MeshStandardMaterial({
+    map:createEarthTexture(),
+    roughness:1,
+    metalness:0
+  })
+);
+
+earth.position.y=-earthRadius;
+earth.receiveShadow=true;
+scene.add(earth);
+
+// Atmospheric shell
+const atmosphere=new THREE.Mesh(
+  new THREE.SphereGeometry(earthRadius*1.004,64,48),
+  new THREE.MeshBasicMaterial({
+    color:0x278cff,
+    transparent:true,
+    opacity:.09,
+    side:THREE.BackSide
+  })
+);
+
+atmosphere.position.copy(earth.position);
+scene.add(atmosphere);
+
+// Moon
+const moon=new THREE.Mesh(
+  new THREE.SphereGeometry(175,48,32),
+  material(0x858991,1)
+);
+moon.position.set(1200,850,-3000);
+scene.add(moon);
+
+// Moon craters
+for(let i=0;i<45;i++) {
+  const crater=new THREE.Mesh(
+    new THREE.CircleGeometry(
+      3+Math.random()*9,16
+    ),
+    material(0x62666e,1)
+  );
+
+  crater.position.set(
+    (Math.random()-.5)*160,
+    (Math.random()-.5)*160,
+    174
+  );
+
+  moon.add(crater);
+}
+
+// Stars
+const starPositions=[];
+
+for(let i=0;i<5000;i++) {
+  const radius=2000+Math.random()*3500;
+  const theta=Math.random()*Math.PI*2;
+  const phi=Math.acos(2*Math.random()-1);
+
+  starPositions.push(
+    radius*Math.sin(phi)*Math.cos(theta),
+    radius*Math.cos(phi),
+    radius*Math.sin(phi)*Math.sin(theta)
+  );
+}
+
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(starPositions,3)
+);
+
+const stars=new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+    color:0xffffff,
+    size:2,
+    sizeAttenuation:false
+  })
+);
+
+scene.add(stars);
+
+/* =========================================================
+   SMOKE AND PARTICLES
+   ========================================================= */
+
+const particles=[];
+
+function createSmoke() {
+  const geometry=new THREE.SphereGeometry(
+    .25+Math.random()*.4,8,8
+  );
+
+  const materialSmoke=new THREE.MeshBasicMaterial({
+    color:0xaab4c0,
+    transparent:true,
+    opacity:.3
+  });
+
+  const mesh=new THREE.Mesh(geometry,materialSmoke);
+
+  mesh.position.set(
+    rocket.position.x+(Math.random()-.5)*2,
+    rocket.position.y-.8,
+    (Math.random()-.5)*2
+  );
+
+  scene.add(mesh);
+
+  particles.push({
+    mesh,
+    life:2+Math.random()*3,
+    speed:.5+Math.random()
+  });
+}
+
+function updateParticles(dt) {
+  for(let i=particles.length-1;i>=0;i--) {
+    const p=particles[i];
+
+    p.life-=dt;
+    p.mesh.position.y-=dt*p.speed;
+    p.mesh.position.x+=(Math.random()-.5)*dt*.3;
+    p.mesh.scale.multiplyScalar(1+dt*.25);
+    p.mesh.material.opacity=Math.max(0,p.life*.08);
+
+    if(p.life<=0) {
+      scene.remove(p.mesh);
+      p.mesh.geometry.dispose();
+      p.mesh.material.dispose();
+      particles.splice(i,1);
     }
   }
-  </script>
-</head>
-<body>
-  <div id="loading-screen">
-    <div class="loading-logo">MAX ROCKET BLAST</div>
-    <div class="loading-subtitle">SLS ULTIMATE SIMULATOR</div>
-    <div class="loading-track"><div id="loading-bar"></div></div>
-    <div id="loading-message">INITIALIZING SYSTEMS</div>
-  </div>
+}
 
-  <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">MRB</div>
-        <div>
-          <div class="brand-name">MAX ROCKET BLAST</div>
-          <div class="brand-subtitle">SLS ULTIMATE / FLIGHT SIMULATOR</div>
-        </div>
-      </div>
+/* =========================================================
+   FLIGHT SIMULATION
+   ========================================================= */
 
-      <div class="top-status">
-        <span class="status-light"></span>
-        <span id="system-status">SYSTEMS ONLINE</span>
-      </div>
+const PHASES={
+  PAD:"PAD",
+  COUNTDOWN:"COUNTDOWN",
+  BOOSTER:"BOOSTER ASCENT",
+  CORE:"CORE STAGE",
+  UPPER:"UPPER STAGE",
+  COAST:"COAST",
+  ORBIT:"ORBIT",
+  FAILED:"FLIGHT ENDED"
+};
 
-      <button id="menu-toggle" class="icon-button" aria-label="Toggle menu">☰</button>
-    </header>
+const config={
+  earthMass:5.972e24,
+  earthRadius:6371000,
+  gravity:9.80665,
+  targetAltitude:185000,
+  targetOrbitSpeed:7600,
+  boosterThrust:25.5e6,
+  coreThrust:7.4e6,
+  upperThrust:1.0e6,
+  boosterFlow:7000,
+  coreFlow:1900,
+  upperFlow:270
+};
 
-    <main id="simulator">
-      <div id="scene-container"></div>
+const initialFuel={
+  booster:1050000,
+  core:950000,
+  upper:250000
+};
 
-      <div class="scene-label">
-        <span class="scene-dot"></span>
-        <span id="scene-name">KENNEDY SPACE CENTER · LAUNCH COMPLEX</span>
-      </div>
+const state={
+  phase:PHASES.PAD,
+  countdown:0,
+  time:0,
+  altitude:0,
+  verticalSpeed:0,
+  horizontalSpeed:0,
+  distance:0,
+  apogee:0,
+  gForce:1,
+  throttle:1,
+  boosterFuel:initialFuel.booster,
+  coreFuel:initialFuel.core,
+  upperFuel:initialFuel.upper,
+  boosterMass:180000,
+  coreDryMass:85000,
+  upperDryMass:25000,
+  payloadMass:26000,
+  paused:false,
+  warp:1,
+  cameraMode:0,
+  sound:false,
+  launchStarted:false,
+  lastAcceleration:config.gravity
+};
 
-      <section class="hud-card telemetry-card">
-        <div class="hud-heading">
-          <span>FLIGHT TELEMETRY</span>
-          <span class="live-tag">LIVE</span>
-        </div>
+const totalInitialFuel=
+  initialFuel.booster+
+  initialFuel.core+
+  initialFuel.upper;
 
-        <div class="telemetry-grid">
-          <div class="telemetry-item">
-            <span>MISSION TIME</span>
-            <strong id="ui-time">T+ 00:00</strong>
-          </div>
-          <div class="telemetry-item">
-            <span>ALTITUDE</span>
-            <strong id="ui-altitude">0.00 km</strong>
-          </div>
-          <div class="telemetry-item">
-            <span>VERTICAL SPEED</span>
-            <strong id="ui-vertical-speed">0 m/s</strong>
-          </div>
-          <div class="telemetry-item">
-            <span>HORIZONTAL SPEED</span>
-            <strong id="ui-horizontal-speed">0 m/s</strong>
-          </div>
-          <div class="telemetry-item">
-            <span>TOTAL SPEED</span>
-            <strong id="ui-total-speed">0 m/s</strong>
-          </div>
-          <div class="telemetry-item">
-            <span>DYNAMIC PRESSURE</span>
-            <strong id="ui-q">0 kPa</strong>
-          </div>
-        </div>
+function totalMass() {
+  return state.boosterMass+
+    state.coreDryMass+
+    state.upperDryMass+
+    state.payloadMass+
+    state.boosterFuel+
+    state.coreFuel+
+    state.upperFuel;
+}
 
-        <div class="telemetry-divider"></div>
+function remainingFuel() {
+  return state.boosterFuel+
+    state.coreFuel+
+    state.upperFuel;
+}
 
-        <div class="bar-label">
-          <span>PROPELLANT REMAINING</span>
-          <strong id="ui-fuel-percent">100%</strong>
-        </div>
-        <div class="meter"><div id="fuel-meter"></div></div>
+function currentStage() {
+  if(state.phase===PHASES.PAD)return "READY";
+  if(state.phase===PHASES.COUNTDOWN)return "COUNTDOWN";
+  if(state.phase===PHASES.BOOSTER)return "BOOSTERS";
+  if(state.phase===PHASES.CORE)return "CORE";
+  if(state.phase===PHASES.UPPER)return "UPPER";
+  if(state.phase===PHASES.COAST)return "COAST";
+  if(state.phase===PHASES.ORBIT)return "ORBIT";
+  return "ENDED";
+}
 
-        <div class="bar-label">
-          <span>ENGINE THROTTLE</span>
-          <strong id="ui-throttle">100%</strong>
-        </div>
-        <div class="meter throttle-meter"><div id="throttle-meter"></div></div>
-      </section>
+/* ---------- EVENT LOG ---------- */
 
-      <section class="hud-card mission-card">
-        <div class="hud-heading">MISSION CONTROL</div>
-        <div class="mission-row"><span>VEHICLE</span><strong>SLS BLOCK 1</strong></div>
-        <div class="mission-row"><span>CREW MODULE</span><strong>ORION</strong></div>
-        <div class="mission-row"><span>MISSION</span><strong>EARTH ORBIT</strong></div>
-        <div class="mission-row"><span>FLIGHT PHASE</span><strong id="ui-phase">PAD</strong></div>
-        <div class="mission-row"><span>ACTIVE STAGE</span><strong id="ui-stage">STACKED</strong></div>
-        <div class="mission-divider"></div>
-        <div class="mission-message-label">FLIGHT DIRECTOR</div>
-        <div id="ui-message" class="mission-message">Vehicle ready. Awaiting launch command.</div>
-      </section>
+const events=[];
 
-      <section class="hud-card engine-card">
-        <div class="hud-heading">PROPULSION STATUS</div>
-        <div class="engine-line">
-          <span class="engine-indicator" id="core-indicator"></span>
-          <span>CORE STAGE</span>
-          <strong id="core-status">STANDBY</strong>
-        </div>
-        <div class="engine-line">
-          <span class="engine-indicator" id="booster-indicator"></span>
-          <span>BOOSTERS</span>
-          <strong id="booster-status">STANDBY</strong>
-        </div>
-        <div class="engine-line">
-          <span class="engine-indicator" id="upper-indicator"></span>
-          <span>UPPER STAGE</span>
-          <strong id="upper-status">STANDBY</strong>
-        </div>
-      </section>
+function logEvent(message) {
+  const stamp=fmtTime(state.time);
+  events.unshift(`${stamp} — ${message}`);
 
-      <div id="center-alert" class="center-alert hidden">
-        <div id="alert-title"></div>
-        <small id="alert-subtitle"></small>
-      </div>
+  while(events.length>5) events.pop();
 
-      <section class="bottom-console">
-        <div class="console-top">
-          <div class="console-title">LAUNCH CONTROL</div>
-          <div class="console-clock" id="wall-clock">00:00:00</div>
-        </div>
+  $("logLines").innerHTML=events
+    .map(line=>`<div class="logLine">${line}</div>`)
+    .join("");
+}
 
-        <div class="control-row">
-          <button id="launch-button" class="button-primary">START COUNTDOWN</button>
-          <button id="pause-button" class="button-secondary" disabled>PAUSE</button>
-          <button id="abort-button" class="button-danger" disabled>ABORT</button>
-          <button id="reset-button" class="button-secondary">RESET</button>
-        </div>
+function setMessage(message) {
+  $("missionText").innerHTML=message;
+}
 
-        <div class="slider-row">
-          <label for="throttle-control">THROTTLE</label>
-          <input id="throttle-control" type="range" min="0" max="100" value="100">
-          <strong id="throttle-value">100%</strong>
-        </div>
+function showToast(title,subtitle) {
+  $("toast").innerHTML=
+    `${title}<small>${subtitle}</small>`;
+}
 
-        <div class="control-row secondary-controls">
-          <button id="camera-button">CAMERA: FOLLOW</button>
-          <button id="time-button">TIME: 1×</button>
-          <button id="sound-button">SOUND: OFF</button>
-          <button id="fullscreen-button">FULLSCREEN</button>
-        </div>
-      </section>
+function setWarning(message,color="green") {
+  $("warning").textContent=message;
+  $("warning").style.color=
+    color==="red"?"#ff6262":
+    color==="orange"?"#ffad55":
+    "#56e0a0";
+}
 
-      <nav id="side-menu" class="side-menu">
-        <div class="menu-heading">SIMULATOR MENU</div>
-        <button data-panel="mission-panel">MISSION SELECT</button>
-        <button data-panel="vehicle-panel">VEHICLE SYSTEMS</button>
-        <button data-panel="camera-panel">CAMERA OPTIONS</button>
-        <button data-panel="help-panel">CONTROLS & HELP</button>
-        <button id="close-menu">CLOSE MENU</button>
-      </nav>
+/* ---------- SOUND ---------- */
 
-      <section id="mission-panel" class="popup-panel">
-        <button class="panel-close" data-close>×</button>
-        <div class="popup-title">MISSION SELECT</div>
-        <p class="popup-description">Choose a simulation objective.</p>
-        <button class="mission-choice selected" data-mission="orbit">
-          <strong>EARTH ORBIT</strong>
-          <span>Launch and reach a simplified low Earth orbit target.</span>
-        </button>
-        <button class="mission-choice" data-mission="ascent">
-          <strong>ASCENT TEST</strong>
-          <span>Practice launch, throttle, and staging.</span>
-        </button>
-        <button class="mission-choice" data-mission="lunar">
-          <strong>LUNAR TRANSFER DEMO</strong>
-          <span>Educational demonstration of a Moon-bound trajectory.</span>
-        </button>
-        <div class="note">Mission objectives are simplified demonstrations, not real navigation solutions.</div>
-      </section>
+let audioContext=null;
 
-      <section id="vehicle-panel" class="popup-panel">
-        <button class="panel-close" data-close>×</button>
-        <div class="popup-title">VEHICLE SYSTEMS</div>
-        <div class="system-detail"><span>CORE STAGE</span><strong>4 × RS-25 STYLE ENGINES</strong></div>
-        <div class="system-detail"><span>BOOSTERS</span><strong>2 × SOLID BOOSTERS</strong></div>
-        <div class="system-detail"><span>UPPER STAGE</span><strong>SIMULATED UPPER STAGE</strong></div>
-        <div class="system-detail"><span>CREW VEHICLE</span><strong>ORION CAPSULE</strong></div>
-        <div class="note">Vehicle geometry and performance are educational approximations.</div>
-      </section>
+function beep(frequency=440,duration=.15) {
+  if(!state.sound)return;
 
-      <section id="camera-panel" class="popup-panel">
-        <button class="panel-close" data-close>×</button>
-        <div class="popup-title">CAMERA OPTIONS</div>
-        <button data-camera="follow">FOLLOW CAMERA</button>
-        <button data-camera="pad">LAUNCH PAD CAMERA</button>
-        <button data-camera="wide">WIDE CAMERA</button>
-        <button data-camera="top">TOP CAMERA</button>
-      </section>
+  try {
+    if(!audioContext) {
+      audioContext=new AudioContext();
+    }
 
-      <section id="help-panel" class="popup-panel">
-        <button class="panel-close" data-close>×</button>
-        <div class="popup-title">CONTROLS & HELP</div>
-        <p><strong>START COUNTDOWN</strong> begins the launch sequence.</p>
-        <p><strong>PAUSE</strong> pauses the simulation.</p>
-        <p><strong>ABORT</strong> ends the current flight.</p>
-        <p><strong>THROTTLE</strong> adjusts engine output.</p>
-        <p><strong>DRAG</strong> rotates the camera view.</p>
-        <p><strong>SCROLL</strong> zooms the camera.</p>
-        <p><strong>SPACE</strong> toggles pause during flight.</p>
-      </section>
+    const oscillator=audioContext.createOscillator();
+    const gain=audioContext.createGain();
 
-      <div class="bottom-disclaimer">
-        INDEPENDENT EDUCATIONAL SIMULATOR · NOT AN OFFICIAL NASA PRODUCT
-      </div>
-    </main>
-  </div>
+    oscillator.type="sine";
+    oscillator.frequency.value=frequency;
+    gain.gain.value=.05;
 
-  <script type="module" src="./js/main.js"></script>
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+
+    oscillator.start();
+    gain.gain.exponentialRampToValueAtTime(
+      .001,audioContext.currentTime+duration
+    );
+    oscillator.stop(audioContext.currentTime+duration);
+  } catch(error) {
+    console.warn("Audio unavailable",error);
+  }
+}
+
+/* ---------- COUNTDOWN ---------- */
+
+function startCountdown() {
+  if(state.phase!==PHASES.PAD)return;
+
+  state.phase=PHASES.COUNTDOWN;
+  state.countdown=10;
+  state.launchStarted=true;
+
+  $("launch").disabled=true;
+  $("pause").disabled=false;
+
+  logEvent("COUNTDOWN INITIATED");
+  setMessage("<b>COUNTDOWN ACTIVE</b><br>Checking launch vehicle systems.");
+  setWarning("COUNTDOWN IN PROGRESS","orange");
+  showToast("T − 10","LAUNCH SEQUENCE INITIATED");
+
+  beep(600,.2);
+}
+
+/* ---------- LAUNCH ---------- */
+
+function liftoff() {
+  state.phase=PHASES.BOOSTER;
+
+  logEvent("SOLID ROCKET BOOSTERS IGNITED");
+  logEvent("CORE STAGE ENGINES ACTIVE");
+
+  setMessage("<b>LIFTOFF CONFIRMED</b><br>Vehicle has cleared the launch platform.");
+  setWarning("FLIGHT SYSTEMS ACTIVE","green");
+  showToast("LIFTOFF","SLS BLOCK 1 ASCENDING");
+
+  beep(110,.8);
+}
+
+/* ---------- STAGING ---------- */
+
+function separateBoosters() {
+  if(state.phase!==PHASES.BOOSTER)return;
+
+  state.phase=PHASES.CORE;
+  state.boosterMass=0;
+  state.boosterFuel=0;
+
+  boosterStage.visible=false;
+
+  logEvent("SOLID BOOSTER SEPARATION");
+  setMessage("<b>BOOSTERS SEPARATED</b><br>Core stage continues powered ascent.");
+  showToast("BOOSTER SEPARATION","CORE STAGE ACTIVE");
+  beep(180,.3);
+}
+
+function separateCore() {
+  if(state.phase!==PHASES.CORE)return;
+
+  state.phase=PHASES.UPPER;
+  state.coreDryMass=0;
+  state.coreFuel=0;
+
+  coreStage.visible=false;
+
+  logEvent("CORE STAGE SEPARATION");
+  setMessage("<b>CORE STAGE SEPARATED</b><br>Upper stage now active.");
+  showToast("CORE STAGE SEPARATION","UPPER STAGE IGNITION");
+  beep(260,.3);
+}
+
+function engineCutoff() {
+  if(state.phase!==PHASES.UPPER)return;
+
+  state.phase=PHASES.COAST;
+  state.upperFuel=0;
+
+  flames.forEach(flame=>flame.visible=false);
+
+  logEvent("UPPER STAGE ENGINE CUTOFF");
+  setMessage("<b>ENGINE CUTOFF</b><br>Vehicle is now in the coast phase.");
+  showToast("ENGINE CUTOFF","COAST PHASE");
+  beep(350,.3);
+}
+
+/* ---------- FLIGHT EQUATIONS ---------- */
+
+function calculateGravity(altitude) {
+  const radius=config.earthRadius+altitude;
+  return config.gravity*
+    Math.pow(config.earthRadius/radius,2);
+}
+
+function calculateDensity(altitude) {
+  if(altitude<0)return 1.225;
+  if(altitude>150000)return 0;
+
+  return 1.225*Math.exp(-altitude/8500);
+}
+
+function calculateDrag(speed,altitude,mass) {
+  const density=calculateDensity(altitude);
+  const dragCoefficient=.45;
+  const referenceArea=12.5;
+
+  const force=.5*density*speed*speed*
+    dragCoefficient*referenceArea;
+
+  return force/Math.max(mass,1);
+}
+
+function getThrust() {
+  if(state.phase===PHASES.BOOSTER) {
+    return config.boosterThrust;
+  }
+
+  if(state.phase===PHASES.CORE) {
+    return config.coreThrust;
+  }
+
+  if(state.phase===PHASES.UPPER) {
+    return config.upperThrust;
+  }
+
+  return 0;
+}
+
+function getFuelFlow() {
+  if(state.phase===PHASES.BOOSTER) {
+    return config.boosterFlow;
+  }
+
+  if(state.phase===PHASES.CORE) {
+    return config.coreFlow;
+  }
+
+  if(state.phase===PHASES.UPPER) {
+    return config.upperFlow;
+  }
+
+  return 0;
+}
+
+/* ---------- PHYSICS UPDATE ---------- */
+
+function updatePhysics(dt) {
+  if(state.phase===PHASES.COUNTDOWN) {
+    state.countdown-=dt;
+
+    const count=Math.max(0,Math.ceil(state.countdown));
+    showToast(`T − ${count}`,"FINAL LAUNCH COUNTDOWN");
+
+    if(count<=0) {
+      liftoff();
+    }
+
+    return;
+  }
+
+  if(![
+    PHASES.BOOSTER,
+    PHASES.CORE,
+    PHASES.UPPER,
+    PHASES.COAST,
+    PHASES.ORBIT
+  ].includes(state.phase)) {
+    return;
+  }
+
+  if(state.phase===PHASES.ORBIT) {
+    state.time+=dt;
+    return;
+  }
+
+  const mass=totalMass();
+  const speed=Math.hypot(
+    state.verticalSpeed,
+    state.horizontalSpeed
+  );
+
+  const gravity=calculateGravity(state.altitude);
+  const dragAcceleration=calculateDrag(
+    speed,state.altitude,mass
+  );
+
+  // Smooth gravity-turn guidance.
+  const pitchDegrees=clamp(
+    (state.altitude/120000)*85,
+    0,85
+  );
+
+  const pitch=THREE.MathUtils.degToRad(pitchDegrees);
+
+  // Thrust follows the rocket guidance direction.
+  const thrust=getThrust()*state.throttle;
+  const thrustAcceleration=thrust/Math.max(mass,1);
+
+  const verticalDrag=
+    speed>1?
+    dragAcceleration*(state.verticalSpeed/speed):0;
+
+  const horizontalDrag=
+    speed>1?
+    dragAcceleration*(state.horizontalSpeed/speed):0;
+
+  const verticalAcceleration=
+    thrustAcceleration*Math.cos(pitch)-
+    gravity-
+    verticalDrag;
+
+  const horizontalAcceleration=
+    thrustAcceleration*Math.sin(pitch)-
+    horizontalDrag;
+
+  state.verticalSpeed+=verticalAcceleration*dt;
+  state.horizontalSpeed+=horizontalAcceleration*dt;
+
+  state.altitude+=state.verticalSpeed*dt;
+  state.distance+=state.horizontalSpeed*dt;
+
+  state.altitude=Math.max(0,state.altitude);
+
+  state.apogee=Math.max(
+    state.apogee,state.altitude
+  );
+
+  state.gForce=
+    Math.sqrt(
+      verticalAcceleration*verticalAcceleration+
+      horizontalAcceleration*horizontalAcceleration
+    )/config.gravity;
+
+  // Fuel consumption
+  const burn=getFuelFlow()*state.throttle*dt;
+
+  if(state.phase===PHASES.BOOSTER) {
+    state.boosterFuel=Math.max(0,state.boosterFuel-burn);
+
+    if(state.boosterFuel<=0) {
+      separateBoosters();
+    }
+  } else if(state.phase===PHASES.CORE) {
+    state.coreFuel=Math.max(0,state.coreFuel-burn);
+
+    if(state.coreFuel<=0) {
+      separateCore();
+    }
+  } else if(state.phase===PHASES.UPPER) {
+    state.upperFuel=Math.max(0,state.upperFuel-burn);
+
+    if(state.upperFuel<=0) {
+      engineCutoff();
+    }
+  }
+
+  // Rocket visual position is scaled for the game world.
+  rocket.position.x=state.distance*.00008;
+  rocket.position.y=state.altitude*.0002;
+
+  // Rocket tilts with the guidance profile.
+  rocket.rotation.z=-pitch;
+
+  // Engine flames
+  const engineRunning=
+    state.phase===PHASES.BOOSTER||
+    state.phase===PHASES.CORE||
+    state.phase===PHASES.UPPER;
+
+  flames.forEach((flame,index)=>{
+    flame.visible=engineRunning&&state.throttle>.02;
+
+    if(flame.visible) {
+      const flicker=.8+Math.random()*.4;
+      flame.scale.set(
+        flicker,
+        flicker,
+        flicker
+      );
+    }
+  });
+
+  if(engineRunning&&Math.random()<.65) {
+    createSmoke();
+  }
+
+  // Coast and trajectory outcome.
+  if(state.verticalSpeed<0&&state.altitude<1000&&state.time>20) {
+    state.phase=PHASES.FAILED;
+    logEvent("FLIGHT TERMINATED");
+    setMessage("<b>FLIGHT ENDED</b><br>Vehicle did not reach the mission target.");
+    setWarning("MISSION INCOMPLETE","red");
+    showToast("FLIGHT ENDED","RESET TO TRY AGAIN");
+    $("pause").disabled=true;
+  }
+
+  // Educational orbit objective.
+  if(
+    state.altitude>=config.targetAltitude&&
+    state.horizontalSpeed>=config.targetOrbitSpeed
+  ) {
+    state.phase=PHASES.ORBIT;
+    logEvent("TARGET ORBIT CONDITIONS REACHED");
+    setMessage("<b>ORBIT ACHIEVED</b><br>Simulation target conditions reached.");
+    setWarning("MISSION OBJECTIVE COMPLETE","green");
+    showToast("ORBIT ACHIEVED","MISSION OBJECTIVE COMPLETE");
+    beep(850,.5);
+  }
+
+  state.time+=dt;
+}
+
+/* =========================================================
+   CAMERA SYSTEM
+   ========================================================= */
+
+const cameraNames=[
+  "CHASE CAMERA",
+  "PAD CAMERA",
+  "WIDE CAMERA",
+  "ORBIT CAMERA"
+];
+
+let cameraAngle=0;
+let cameraDistance=31;
+let cameraHeight=12;
+let dragging=false;
+let lastPointerX=0;
+let lastPointerY=0;
+
+function nextCamera() {
+  state.cameraMode=
+    (state.cameraMode+1)%cameraNames.length;
+
+  $("camera").textContent=cameraNames[state.cameraMode];
+  $("cameraLabel").textContent=cameraNames[state.cameraMode];
+}
+
+function updateCamera() {
+  const target=rocket.position.clone().add(
+    new THREE.Vector3(0,5,0)
+  );
+
+  let desired;
+
+  if(state.cameraMode===0) {
+    desired=target.clone().add(
+      new THREE.Vector3(
+        Math.sin(cameraAngle)*cameraDistance,
+        cameraHeight,
+        Math.cos(cameraAngle)*cameraDistance
+      )
+    );
+    camera.lookAt(target);
+  }
+
+  if(state.cameraMode===1) {
+    desired=new THREE.Vector3(22,13,32);
+    camera.lookAt(new THREE.Vector3(0,5,0));
+  }
+
+  if(state.cameraMode===2) {
+    desired=target.clone().add(
+      new THREE.Vector3(60,35,75)
+    );
+    camera.lookAt(target);
+  }
+
+  if(state.cameraMode===3) {
+    desired=target.clone().add(
+      new THREE.Vector3(-8,5,25)
+    );
+    camera.lookAt(target);
+  }
+
+  camera.position.lerp(desired,.055);
+}
+
+renderer.domElement.addEventListener("pointerdown",event=>{
+  dragging=true;
+  lastPointerX=event.clientX;
+  lastPointerY=event.clientY;
+  renderer.domElement.setPointerCapture(event.pointerId);
+});
+
+renderer.domElement.addEventListener("pointermove",event=>{
+  if(!dragging)return;
+
+  cameraAngle-=(event.clientX-lastPointerX)*.006;
+
+  cameraHeight=clamp(
+    cameraHeight+(event.clientY-lastPointerY)*.04,
+    2,80
+  );
+
+  lastPointerX=event.clientX;
+  lastPointerY=event.clientY;
+});
+
+renderer.domElement.addEventListener("pointerup",()=>{
+  dragging=false;
+});
+
+renderer.domElement.addEventListener("pointercancel",()=>{
+  dragging=false;
+});
+
+renderer.domElement.addEventListener("wheel",event=>{
+  cameraDistance=clamp(
+    cameraDistance+event.deltaY*.025,
+    12,100
+  );
+},{passive:true});
+
+/* =========================================================
+   USER INTERFACE
+   ========================================================= */
+
+function updateUI() {
+  const speed=Math.hypot(
+    state.verticalSpeed,
+    state.horizontalSpeed
+  );
+
+  const fuel=remainingFuel();
+  const fuelPercent=clamp(
+    fuel/totalInitialFuel*100,0,100
+  );
+
+  $("time").textContent="T+ "+fmtTime(state.time);
+  $("clock").textContent="T+ "+fmtTime(state.time);
+
+  $("altitude").textContent=
+    (state.altitude/1000).toFixed(1)+" km";
+
+  $("vertical").textContent=
+    fmtNumber(state.verticalSpeed)+" m/s";
+
+  $("horizontal").textContent=
+    fmtNumber(state.horizontalSpeed)+" m/s";
+
+  $("speed").textContent=
+    fmtNumber(speed)+" m/s";
+
+  $("gforce").textContent=
+    state.gForce.toFixed(2)+" G";
+
+  $("apogee").textContent=
+    (state.apogee/1000).toFixed(1)+" km";
+
+  $("fuel").textContent=
+    fuelPercent.toFixed(1)+"%";
+
+  $("fuelBar").style.width=
+    fuelPercent+"%";
+
+  $("throttleReadout").textContent=
+    Math.round(state.throttle*100)+"%";
+
+  $("throttleValue").textContent=
+    Math.round(state.throttle*100)+"%";
+
+  $("throttleBar").style.width=
+    state.throttle*100+"%";
+
+  $("phase").textContent=state.phase;
+  $("stage").textContent=currentStage();
+
+  $("engineStatus").textContent=
+    state.phase===PHASES.BOOSTER||
+    state.phase===PHASES.CORE||
+    state.phase===PHASES.UPPER
+      ?"ACTIVE":
+    state.phase===PHASES.COUNTDOWN
+      ?"ARMED":
+      "STANDBY";
+}
+
+/* =========================================================
+   BUTTONS AND CONTROLS
+   ========================================================= */
+
+$("launch").addEventListener("click",()=>{
+  startCountdown();
+});
+
+$("pause").addEventListener("click",()=>{
+  state.paused=!state.paused;
+
+  $("pause").textContent=
+    state.paused?"RESUME":"PAUSE";
+
+  if(state.paused) {
+    setMessage("<b>SIMULATION PAUSED</b><br>Flight calculations are suspended.");
+  } else {
+    setMessage("<b>SIMULATION RESUMED</b><br>Flight calculations are running.");
+  }
+});
+
+$("reset").addEventListener("click",resetSimulation);
+
+$("camera").addEventListener("click",nextCamera);
+
+$("warp").addEventListener("click",()=>{
+  state.warp=
+    state.warp===1?5:
+    state.warp===5?20:1;
+
+  $("warp").textContent="TIME ×"+state.warp;
+});
+
+$("sound").addEventListener("click",()=>{
+  state.sound=!state.sound;
+  $("sound").textContent=
+    state.sound?"SOUND ON":"SOUND OFF";
+
+  if(state.sound) {
+    beep(650,.15);
+  }
+});
+
+$("throttle").addEventListener("input",event=>{
+  state.throttle=
+    Number(event.target.value)/100;
+
+  $("throttleValue").textContent=
+    event.target.value+"%";
+});
+
+// Keyboard shortcuts
+window.addEventListener("keydown",event=>{
+  if(event.code==="Space") {
+    event.preventDefault();
+
+    if(state.phase===PHASES.PAD) {
+      startCountdown();
+    }
+  }
+
+  if(event.code==="KeyC") {
+    nextCamera();
+  }
+
+  if(event.code==="KeyP"&&state.phase!==PHASES.PAD) {
+    state.paused=!state.paused;
+    $("pause").textContent=
+      state.paused?"RESUME":"PAUSE";
+  }
+});
+
+/* ---------- MOBILE BOOST BUTTON ---------- */
+
+const mobileBoost=$("mobileBoost");
+
+mobileBoost.addEventListener("pointerdown",event=>{
+  event.preventDefault();
+
+  mobileBoost.classList.add("active");
+
+  if(state.phase===PHASES.PAD) {
+    startCountdown();
+  }
+});
+
+mobileBoost.addEventListener("pointerup",()=>{
+  mobileBoost.classList.remove("active");
+});
+
+mobileBoost.addEventListener("pointercancel",()=>{
+  mobileBoost.classList.remove("active");
+});
+
+/* ---------- RESET ---------- */
+
+function resetSimulation() {
+  state.phase=PHASES.PAD;
+  state.countdown=0;
+  state.time=0;
+  state.altitude=0;
+  state.verticalSpeed=0;
+  state.horizontalSpeed=0;
+  state.distance=0;
+  state.apogee=0;
+  state.gForce=1;
+
+  state.boosterFuel=initialFuel.booster;
+  state.coreFuel=initialFuel.core;
+  state.upperFuel=initialFuel.upper;
+
+  state.boosterMass=180000;
+  state.coreDryMass=85000;
+  state.upperDryMass=25000;
+  state.payloadMass=26000;
+
+  state.throttle=
+    Number($("throttle").value)/100;
+
+  state.paused=false;
+  state.warp=1;
+  state.launchStarted=false;
+
+  rocket.position.set(0,0,0);
+  rocket.rotation.set(0,0,0);
+
+  boosterStage.visible=true;
+  coreStage.visible=true;
+  upperStage.visible=true;
+  payloadGroup.visible=true;
+
+  flames.forEach(flame=>{
+    flame.visible=false;
+  });
+
+  for(const p of particles) {
+    scene.remove(p.mesh);
+    p.mesh.geometry.dispose();
+    p.mesh.material.dispose();
+  }
+
+  particles.length=0;
+
+  $("launch").disabled=false;
+  $("pause").disabled=true;
+  $("pause").textContent="PAUSE";
+  $("warp").textContent="TIME ×1";
+
+  state.cameraMode=0;
+  $("camera").textContent=cameraNames[0];
+
+  events.length=0;
+  $("logLines").innerHTML="";
+
+  showToast("SLS BLOCK 1","READY FOR COUNTDOWN");
+  setMessage("<b>ARTEMIS FLIGHT SIMULATION</b><br>Vehicle systems are standing by.");
+  setWarning("ALL SYSTEMS NOMINAL");
+
+  logEvent("SIMULATOR INITIALIZED");
+  updateUI();
+}
+
+/* =========================================================
+   SAVE SYSTEM
+   ========================================================= */
+
+const SAVE_KEY="mrb_sls_ultimate_save";
+
+function saveGame() {
+  try {
+    const save={
+      bestAltitude:Math.max(
+        state.apogee,
+        Number(localStorage.getItem(SAVE_KEY)||0)
+      )
+    };
+
+    localStorage.setItem(
+      SAVE_KEY,
+      String(save.bestAltitude)
+    );
+  } catch(error) {
+    console.warn("Save unavailable",error);
+  }
+}
+
+function getBestAltitude() {
+  try {
+    return Number(localStorage.getItem(SAVE_KEY)||0);
+  } catch(error) {
+    return 0;
+  }
+}
+
+/* =========================================================
+   ENVIRONMENT UPDATE
+   ========================================================= */
+
+function updateEnvironment(dt) {
+  stars.rotation.y+=dt*.001;
+  earth.rotation.y+=dt*.00002;
+  moon.rotation.y+=dt*.0001;
+
+  const darkness=clamp(
+    state.altitude/90000,0,1
+  );
+
+  const skyDay=new THREE.Color(0x4386b7);
+  const skySpace=new THREE.Color(0x02050d);
+
+  scene.background=skyDay.lerp(skySpace,darkness);
+
+  scene.fog.density=lerp(
+    .001,0,clamp(state.altitude/50000,0,1)
+  );
+
+  atmosphere.material.opacity=
+    .09*(1-darkness*.65);
+
+  launchLight.intensity=
+    Math.max(.2,3-state.altitude/10000);
+}
+
+/* =========================================================
+   MAIN ANIMATION LOOP
+   ========================================================= */
+
+let lastFrame=performance.now();
+let frameCounter=0;
+
+function animate(now) {
+  requestAnimationFrame(animate);
+
+  const rawDt=Math.min(
+    (now-lastFrame)/1000,.05
+  );
+
+  lastFrame=now;
+
+  if(!state.paused) {
+    const simDt=rawDt*state.warp;
+
+    if(state.phase===PHASES.COUNTDOWN) {
+      updatePhysics(simDt);
+    } else {
+      const active=[
+        PHASES.BOOSTER,
+        PHASES.CORE,
+        PHASES.UPPER,
+        PHASES.COAST
+      ].includes(state.phase);
+
+      if(active) {
+        const steps=Math.max(
+          1,Math.ceil(simDt/.03)
+        );
+
+        const stepDt=simDt/steps;
+
+        for(let i=0;i<steps;i++) {
+          updatePhysics(stepDt);
+
+          if(![
+            PHASES.BOOSTER,
+            PHASES.CORE,
+            PHASES.UPPER,
+            PHASES.COAST
+          ].includes(state.phase)) {
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  updateParticles(rawDt);
+  updateEnvironment(rawDt);
+  updateCamera();
+  updateUI();
+
+  renderer.render(scene,camera);
+
+  frameCounter++;
+
+  if(frameCounter%120===0) {
+    saveGame();
+  }
+}
+
+requestAnimationFrame(animate);
+
+/* ---------- RESIZE ---------- */
+
+window.addEventListener("resize",()=>{
+  camera.aspect=
+    window.innerWidth/window.innerHeight;
+
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio,2)
+  );
+});
+
+/* =========================================================
+   STARTUP
+   ========================================================= */
+
+logEvent("MISSION CONTROL ONLINE");
+logEvent("SLS BLOCK 1 SYSTEMS READY");
+
+updateUI();
+
+$("loading").classList.add("hidden");
+
+console.log(
+  "MAX ROCKET BLAST SLS ULTIMATE initialized."
+);
+
+console.log(
+  "Educational simulation. Not certified flight software."
+);
+
+</script>
 </body>
 </html>
