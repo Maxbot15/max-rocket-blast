@@ -3,85 +3,83 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#06101f">
-<title>MAX ROCKET BLAST</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#030914">
+<title>MAX ROCKET BLAST — SPACEFLIGHT</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050b16;color:#eaf5ff;font-family:Arial,sans-serif;overflow:hidden}
-button{border:0;border-radius:10px;padding:12px 16px;color:white;background:#12345a;font-weight:bold;cursor:pointer}
+body{margin:0;background:#020711;color:#eaf5ff;font-family:Arial,sans-serif;overflow:hidden}
+button{border:1px solid #3676a5;border-radius:9px;padding:10px 13px;color:white;background:#102a43;font-weight:bold;cursor:pointer}
 button:active{transform:scale(.97)}
 #game{position:fixed;inset:0}
 canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;padding:14px}
-.panel{background:#07182bdc;border:1px solid #245078;border-radius:13px;padding:12px;backdrop-filter:blur(8px)}
-#top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-#brand{font-size:20px;font-weight:900;letter-spacing:2px;color:#66caff}
-#stats{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin-top:9px}
-.stat{min-width:85px}
-.stat small{display:block;color:#8daac5;font-size:10px;text-transform:uppercase}
-.stat strong{font-size:17px}
-#right{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
-#right button{font-size:12px}
-#bottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);width:min(500px,94vw);text-align:center}
-#boost{width:100%;height:70px;font-size:24px;letter-spacing:3px;background:linear-gradient(135deg,#087bd1,#00b9ff);box-shadow:0 0 25px #008cff66;border:1px solid #7bdcff}
-#hint{font-size:12px;color:#a6c4df;margin:8px}
-#message{font-weight:bold;color:#8bdcff;margin-bottom:8px;text-shadow:0 0 12px #008cff}
-#fuelbar{height:9px;background:#182d42;border-radius:9px;overflow:hidden;margin-top:7px}
-#fuel{height:100%;width:100%;background:linear-gradient(90deg,#00d4ff,#70ffb2)}
-#modal{display:none;position:fixed;inset:0;background:#020812dc;z-index:5;align-items:center;justify-content:center;padding:15px}
-#modalBox{width:min(560px,96vw);max-height:85vh;overflow:auto;background:#091a2d;border:1px solid #28618e;border-radius:17px;padding:20px}
+#hud{position:fixed;inset:0;padding:12px;pointer-events:none}
+.panel{background:#061426d9;border:1px solid #315b7c;border-radius:12px;padding:11px;backdrop-filter:blur(9px)}
+#top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#brand{font-size:19px;font-weight:900;letter-spacing:2px;color:#75d5ff}
+#stats{display:grid;grid-template-columns:repeat(3,auto);gap:8px;margin-top:8px}
+.stat{min-width:78px}
+.stat small{display:block;color:#8baac5;font-size:9px;text-transform:uppercase}
+.stat strong{font-size:15px}
+#right{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+#right button{font-size:10px}
+#fuelbar{height:8px;background:#1a3045;border-radius:10px;overflow:hidden;margin-top:8px}
+#fuel{height:100%;width:100%;background:linear-gradient(90deg,#00bfff,#70ffc1)}
+#bottom{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);width:min(480px,94vw);text-align:center}
+#boost{width:100%;height:65px;font-size:23px;letter-spacing:3px;background:linear-gradient(120deg,#0876c9,#00c8ff);box-shadow:0 0 28px #008cff55}
+#message{font-weight:bold;color:#83d9ff;margin-bottom:7px;text-shadow:0 0 12px #008cff}
+#hint{font-size:11px;color:#a6c4df;margin:7px}
+#modal{display:none;position:fixed;inset:0;background:#020812e8;z-index:5;align-items:center;justify-content:center;padding:12px}
+#modalBox{width:min(560px,96vw);max-height:86vh;overflow:auto;background:#091a2d;border:1px solid #28618e;border-radius:16px;padding:18px}
 #modal h2{color:#74d3ff;margin-top:0}
-.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.item{background:#102943;border:1px solid #285276;padding:12px;border-radius:12px}
-.item h3{font-size:15px;margin:0 0 7px}
-.item p{font-size:12px;color:#a9c1d8;min-height:30px}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.item{background:#102943;border:1px solid #285276;padding:12px;border-radius:11px}
+.item h3{font-size:14px;margin:0 0 7px}
+.item p{font-size:12px;color:#a9c1d8;min-height:28px}
 .item button{width:100%;background:#087ac0}
-#close{float:right;background:#253d55}
+#close{float:right}
 #toast{position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);background:#071c30;border:1px solid #52bfff;border-radius:12px;padding:14px 20px;display:none;z-index:8;text-align:center}
 @media(max-width:600px){
- #hud{padding:8px}
- #brand{font-size:16px}
- #stats{grid-template-columns:repeat(3,1fr);gap:5px}
- .stat{min-width:0;padding:8px}
- .stat strong{font-size:14px}
- #right button{padding:9px;font-size:10px}
- #bottom{bottom:10px}
- #boost{height:64px}
+ #hud{padding:7px}
+ #brand{font-size:15px}
+ #stats{grid-template-columns:repeat(3,1fr);gap:4px}
+ .stat{min-width:0}
+ .stat strong{font-size:13px}
+ #right button{padding:8px;font-size:9px}
+ #boost{height:60px}
 }
 </style>
 </head>
-
 <body>
-<div id="game"></div>
 
+<div id="game"></div>
 <div id="hud">
  <div id="top">
   <div class="panel">
    <div id="brand">MAX ROCKET BLAST</div>
    <div id="stats">
     <div class="stat"><small>Altitude</small><strong id="altitude">0 km</strong></div>
-    <div class="stat"><small>Speed</small><strong id="speed">0 km/h</strong></div>
-    <div class="stat"><small>Coins</small><strong id="coins">0</strong></div>
+    <div class="stat"><small>Velocity</small><strong id="speed">0 km/h</strong></div>
+    <div class="stat"><small>Credits</small><strong id="coins">0</strong></div>
     <div class="stat"><small>Best flight</small><strong id="best">0 km</strong></div>
-    <div class="stat"><small>Rocket</small><strong id="rocketName">Starter</strong></div>
-    <div class="stat"><small>Zone</small><strong id="zone">Earth</strong></div>
+    <div class="stat"><small>Spacecraft</small><strong id="rocketName">Starter</strong></div>
+    <div class="stat"><small>Flight zone</small><strong id="zone">Launchpad</strong></div>
    </div>
    <div id="fuelbar"><div id="fuel"></div></div>
-   <small style="color:#8daac5">FUEL</small>
+   <small style="color:#8baac5">PROPELLANT</small>
   </div>
   <div id="right">
    <button onclick="openMenu('hangar')">🚀 HANGAR</button>
    <button onclick="openMenu('upgrades')">⚙ UPGRADES</button>
    <button onclick="openMenu('missions')">🏆 MISSIONS</button>
+   <button onclick="toggleCamera()">📷 CAMERA</button>
   </div>
  </div>
 
  <div id="bottom">
-  <div id="message">READY FOR LAUNCH</div>
+  <div id="message">SYSTEMS READY</div>
   <button id="boost">HOLD TO BOOST</button>
-  <div id="hint">Hold BOOST or SPACE to launch. Release to coast.</div>
+  <div id="hint">Hold BOOST or SPACE to ignite the engines.</div>
  </div>
 </div>
 
@@ -96,52 +94,55 @@ canvas{display:block}
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
 
-/* ---------------- SAVE DATA ---------------- */
+/* SAVE SYSTEM */
 const SAVE_KEY="mrb_3d_save";
-const UNLOCK_KEY="mrb_3d_unlocks";
-
-const defaultSave={
- coins:0,best:0,altitude:0,fuelLevel:100,
+const defaults={
+ coins:0,best:0,altitude:0,
  engine:1,tank:1,turbo:1,bonus:1,
- rocket:"Starter",unlocked:["Starter"],
- zones:["Earth Orbit"],completed:[]
+ rocket:"Starter",
+ unlocked:["Starter"],
+ completed:[]
 };
 
 let save;
 try{
- save={...defaultSave,...JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")};
-}catch(e){save={...defaultSave};}
+ save={...defaults,...JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")};
+}catch(e){save={...defaults};}
+if(!Array.isArray(save.unlocked))save.unlocked=["Starter"];
+if(!Array.isArray(save.completed))save.completed=[];
 
+/* SPACECRAFT */
 const rockets=[
- {name:"Starter",cost:0,body:0xeeeeee,nose:0xff3333,fin:0xff3333,width:1,height:1},
- {name:"Comet X",cost:500,body:0x19b9e9,nose:0x9beaff,fin:0x0873a8,width:.8,height:1.2},
- {name:"Thunder 9",cost:1500,body:0x333b4c,nose:0xffbd36,fin:0xff6a00,width:1.2,height:1},
- {name:"Nebula Pro",cost:4000,body:0x7544c9,nose:0xe4caff,fin:0x3e1b80,width:.85,height:1.35},
- {name:"Galaxy Titan",cost:10000,body:0x172b48,nose:0x62e5ff,fin:0x00aaff,width:1.35,height:1.1}
+ {name:"Starter",cost:0,body:0xe8edf2,nose:0xff382e,fin:0xff382e,w:1,h:1,engines:1},
+ {name:"Comet X",cost:500,body:0x18bce8,nose:0xb5f2ff,fin:0x0873a8,w:.85,h:1.2,engines:1},
+ {name:"Thunder 9",cost:1500,body:0x344052,nose:0xffbd36,fin:0xff6a00,w:1.15,h:1,engines:3},
+ {name:"Nebula Pro",cost:4000,body:0x7041bd,nose:0xe4caff,fin:0x3e1b80,w:.85,h:1.35,engines:3},
+ {name:"Galaxy Titan",cost:10000,body:0x172b48,nose:0x62e5ff,fin:0x00aaff,w:1.3,h:1.1,engines:5}
 ];
 
 const upgrades=[
- {key:"engine",name:"Engine Power",base:150,desc:"Increase acceleration and top speed."},
- {key:"tank",name:"Fuel Tank",base:180,desc:"Carry more fuel for longer flights."},
- {key:"turbo",name:"Turbo Boost",base:250,desc:"Improve boost power."},
- {key:"bonus",name:"Coin Bonus",base:300,desc:"Earn more coins during flights."}
+ {key:"engine",name:"Engine Power",base:150,desc:"Improve acceleration."},
+ {key:"tank",name:"Fuel Tank",base:180,desc:"Increase fuel capacity."},
+ {key:"turbo",name:"Turbo Boost",base:250,desc:"Increase thrust power."},
+ {key:"bonus",name:"Credit Bonus",base:300,desc:"Earn more flight credits."}
 ];
 
 const zones=[
- {name:"Earth Orbit",need:0,planet:"Earth"},
- {name:"Moon Run",need:15,planet:"Moon"},
- {name:"Mars Frontier",need:60,planet:"Mars"},
- {name:"Jupiter Reach",need:180,planet:"Jupiter"},
- {name:"Deep Space",need:400,planet:"Deep Space"}
+ {name:"Earth Atmosphere",need:0},
+ {name:"Upper Atmosphere",need:5},
+ {name:"Low Earth Orbit",need:15},
+ {name:"Lunar Transfer",need:60},
+ {name:"Mars Transfer",need:180},
+ {name:"Deep Space",need:400}
 ];
 
-/* ---------------- THREE.JS SETUP ---------------- */
+/* THREE SETUP */
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0x030914);
-scene.fog=new THREE.FogExp2(0x071426,.012);
+scene.background=new THREE.Color(0x020711);
+scene.fog=new THREE.FogExp2(0x071426,.008);
 
-const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,3000);
-camera.position.set(0,3,10);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,5000);
+camera.position.set(0,4,12);
 
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -149,85 +150,153 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.2;
+renderer.toneMappingExposure=1.25;
 document.getElementById("game").appendChild(renderer.domElement);
 
-scene.add(new THREE.HemisphereLight(0x9acbff,0x202030,2));
-const sun=new THREE.DirectionalLight(0xffffff,3);
-sun.position.set(-8,15,10);
-sun.castShadow=true;
-scene.add(sun);
+scene.add(new THREE.HemisphereLight(0x9bcfff,0x171c28,1.7));
+
+const sunlight=new THREE.DirectionalLight(0xffffff,3.2);
+sunlight.position.set(-12,18,12);
+sunlight.castShadow=true;
+scene.add(sunlight);
 
 const clock=new THREE.Clock();
 
-/* ---------------- PROCEDURAL PLANET TEXTURES ---------------- */
-function makePlanetTexture(type){
+/* TEXTURE GENERATOR */
+function textureCanvas(width,height,paint){
  const c=document.createElement("canvas");
- c.width=1024;c.height=512;
+ c.width=width;c.height=height;
  const ctx=c.getContext("2d");
+ paint(ctx,width,height);
+ const t=new THREE.CanvasTexture(c);
+ t.colorSpace=THREE.SRGBColorSpace;
+ return t;
+}
 
- const palettes={
-  Earth:["#123c75","#176e43","#398b4b","#b8a66a"],
-  Moon:["#777777","#a3a3a3","#565656","#c2c2c2"],
-  Mars:["#7c2414","#bd5632","#e17b4c","#6b2119"],
-  Jupiter:["#b78b60","#e0c39b","#a96842","#f1d6a9"]
- };
- const p=palettes[type]||palettes.Earth;
- ctx.fillStyle=p[0];ctx.fillRect(0,0,1024,512);
+function planetTexture(type){
+ return textureCanvas(1024,512,(ctx,w,h)=>{
+  const palettes={
+   Earth:["#123b73","#176e43","#398b4b","#b8a66a"],
+   Moon:["#666666","#999999","#505050","#c0c0c0"],
+   Mars:["#7c2414","#bd5632","#e17b4c","#6b2119"],
+   Jupiter:["#b78b60","#e0c39b","#a96842","#f1d6a9"]
+  };
+  const p=palettes[type];
+  ctx.fillStyle=p[0];
+  ctx.fillRect(0,0,w,h);
 
- if(type==="Jupiter"){
-  for(let y=0;y<512;y+=16){
-   ctx.fillStyle=p[Math.floor(Math.random()*p.length)];
-   ctx.fillRect(0,y,1024,8+Math.random()*15);
-   ctx.globalAlpha=.35;
-   ctx.fillStyle="#fff";
-   ctx.fillRect(0,y+7,1024,2);
-   ctx.globalAlpha=1;
-  }
-  ctx.fillStyle="#a74731";
-  ctx.beginPath();ctx.ellipse(700,290,90,38,-.1,0,Math.PI*2);ctx.fill();
- }else{
-  for(let i=0;i<1600;i++){
-   const x=Math.random()*1024,y=Math.random()*512;
-   const r=type==="Moon"?2+Math.random()*18:2+Math.random()*10;
-   ctx.fillStyle=p[Math.floor(Math.random()*p.length)];
-   ctx.globalAlpha=.15+Math.random()*.5;
-   ctx.beginPath();ctx.ellipse(x,y,r,r*.55,Math.random(),0,Math.PI*2);ctx.fill();
-  }
-  ctx.globalAlpha=1;
-  if(type==="Earth"){
-   for(let i=0;i<100;i++){
-    const x=Math.random()*1024,y=Math.random()*512;
-    ctx.fillStyle=Math.random()>.5?"#3f9c4b":"#c8b77c";
-    ctx.beginPath();ctx.ellipse(x,y,10+Math.random()*45,5+Math.random()*20,Math.random(),0,Math.PI*2);ctx.fill();
+  if(type==="Jupiter"){
+   for(let y=0;y<h;y+=12){
+    ctx.fillStyle=p[Math.floor(Math.random()*p.length)];
+    ctx.fillRect(0,y,w,6+Math.random()*13);
+    ctx.globalAlpha=.25;
+    ctx.fillStyle="#fff";
+    ctx.fillRect(0,y+8,w,2);
+    ctx.globalAlpha=1;
    }
-   ctx.fillStyle="#d8f2ff";
-   ctx.fillRect(0,0,1024,28);
-   ctx.fillRect(0,484,1024,28);
+   ctx.fillStyle="#a74731";
+   ctx.beginPath();
+   ctx.ellipse(700,290,90,38,-.1,0,Math.PI*2);
+   ctx.fill();
+  }else{
+   for(let i=0;i<2500;i++){
+    const x=Math.random()*w,y=Math.random()*h;
+    const r=type==="Moon"?2+Math.random()*18:2+Math.random()*10;
+    ctx.fillStyle=p[Math.floor(Math.random()*p.length)];
+    ctx.globalAlpha=.12+Math.random()*.5;
+    ctx.beginPath();
+    ctx.ellipse(x,y,r,r*.55,Math.random(),0,Math.PI*2);
+    ctx.fill();
+   }
+   ctx.globalAlpha=1;
+
+   if(type==="Earth"){
+    for(let i=0;i<150;i++){
+     ctx.fillStyle=Math.random()>.5?"#348e4d":"#b5a66e";
+     ctx.beginPath();
+     ctx.ellipse(Math.random()*w,Math.random()*h,12+Math.random()*45,6+Math.random()*25,Math.random(),0,Math.PI*2);
+     ctx.fill();
+    }
+   }
   }
- }
- return new THREE.CanvasTexture(c);
-}
-
-const planets={};
-function createPlanet(name,radius,position){
- const geometry=new THREE.SphereGeometry(radius,64,48);
- const material=new THREE.MeshStandardMaterial({
-  map:makePlanetTexture(name),roughness:.9
  });
- const mesh=new THREE.Mesh(geometry,material);
- mesh.position.set(...position);
- mesh.castShadow=true;
- mesh.receiveShadow=true;
- scene.add(mesh);
- planets[name]=mesh;
- return mesh;
 }
 
-/* ---------------- LAUNCHPAD ---------------- */
+function cloudTexture(){
+ return textureCanvas(1024,512,(ctx,w,h)=>{
+  ctx.clearRect(0,0,w,h);
+  for(let i=0;i<1200;i++){
+   const x=Math.random()*w,y=Math.random()*h;
+   const r=5+Math.random()*25;
+   ctx.fillStyle="rgba(255,255,255,"+(0.04+Math.random()*.13)+")";
+   ctx.beginPath();
+   ctx.ellipse(x,y,r*1.8,r,Math.random(),0,Math.PI*2);
+   ctx.fill();
+  }
+ });
+}
+
+/* LIGHTING AND PLANETS */
+function createPlanet(name,radius,position){
+ const group=new THREE.Group();
+ group.position.set(...position);
+ const material=new THREE.MeshStandardMaterial({
+  map:planetTexture(name),roughness:.95
+ });
+ const sphere=new THREE.Mesh(new THREE.SphereGeometry(radius,80,64),material);
+ sphere.castShadow=true;
+ sphere.receiveShadow=true;
+ group.add(sphere);
+
+ if(name==="Earth"){
+  const clouds=new THREE.Mesh(
+   new THREE.SphereGeometry(radius*1.012,64,48),
+   new THREE.MeshStandardMaterial({
+    map:cloudTexture(),transparent:true,opacity:.6,depthWrite:false
+   })
+  );
+  group.add(clouds);
+
+  const atmosphere=new THREE.Mesh(
+   new THREE.SphereGeometry(radius*1.045,64,48),
+   new THREE.MeshBasicMaterial({
+    color:0x299dff,transparent:true,opacity:.11,
+    side:THREE.BackSide
+   })
+  );
+  group.add(atmosphere);
+ }
+ scene.add(group);
+ return group;
+}
+
+const earth=createPlanet("Earth",30,[0,-65,-190]);
+const moon=createPlanet("Moon",9,[45,15,-220]);
+const mars=createPlanet("Mars",15,[-75,30,-390]);
+const jupiter=createPlanet("Jupiter",38,[110,35,-650]);
+const planets=[earth,moon,mars,jupiter];
+
+/* STARS */
+const starPositions=[];
+for(let i=0;i<3500;i++){
+ starPositions.push(
+  (Math.random()-.5)*1600,
+  (Math.random()-.5)*1100,
+  (Math.random()-.5)*1600
+ );
+}
+const starGeometry=new THREE.BufferGeometry();
+starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
+const stars=new THREE.Points(
+ starGeometry,
+ new THREE.PointsMaterial({color:0xffffff,size:1.4})
+);
+scene.add(stars);
+
+/* LAUNCH FACILITY */
 const ground=new THREE.Mesh(
  new THREE.PlaneGeometry(500,500),
- new THREE.MeshStandardMaterial({color:0x101b29,roughness:1})
+ new THREE.MeshStandardMaterial({color:0x151e29,roughness:1})
 );
 ground.rotation.x=-Math.PI/2;
 ground.position.y=-2;
@@ -235,191 +304,267 @@ ground.receiveShadow=true;
 scene.add(ground);
 
 const pad=new THREE.Mesh(
- new THREE.CylinderGeometry(3.5,4,.6,48),
- new THREE.MeshStandardMaterial({color:0x38495c,metalness:.8,roughness:.4})
+ new THREE.CylinderGeometry(4,4.5,.7,64),
+ new THREE.MeshStandardMaterial({color:0x394b5d,metalness:.85,roughness:.35})
 );
-pad.position.y=-1.6;pad.receiveShadow=true;scene.add(pad);
+pad.position.y=-1.65;
+pad.receiveShadow=true;
+scene.add(pad);
 
 const tower=new THREE.Group();
-const towerMat=new THREE.MeshStandardMaterial({color:0x56697d,metalness:.7,roughness:.35});
+const towerMaterial=new THREE.MeshStandardMaterial({
+ color:0x60758a,metalness:.8,roughness:.35
+});
+
 for(let i=0;i<4;i++){
- const post=new THREE.Mesh(new THREE.BoxGeometry(.18,9,.18),towerMat);
- post.position.set(i%2?2.5:-2.5,2.8,i<2?-2.5:2.5);
+ const post=new THREE.Mesh(
+  new THREE.BoxGeometry(.2,12,.2),towerMaterial
+ );
+ post.position.set(i%2?2.8:-2.8,3.5,i<2?-2.8:2.8);
  tower.add(post);
 }
-for(let y=-.5;y<7;y+=1.5){
- const bar=new THREE.Mesh(new THREE.BoxGeometry(5,.15,.15),towerMat);
- bar.position.y=y;tower.add(bar);
+for(let y=-1;y<9;y+=1.4){
+ const beam=new THREE.Mesh(
+  new THREE.BoxGeometry(5.6,.16,.16),towerMaterial
+ );
+ beam.position.y=y;
+ tower.add(beam);
 }
 scene.add(tower);
 
-/* ---------------- ROCKET MODELS ---------------- */
+/* ROCKET */
 const rocketRoot=new THREE.Group();
 scene.add(rocketRoot);
 
 const rocketBody=new THREE.Group();
 rocketRoot.add(rocketBody);
 
-const metal=new THREE.MeshStandardMaterial({color:0xffffff,metalness:.7,roughness:.25});
-const darkMetal=new THREE.MeshStandardMaterial({color:0x293b50,metalness:.8,roughness:.3});
-const windowMat=new THREE.MeshPhysicalMaterial({
- color:0x49cfff,metalness:.4,roughness:.12,clearcoat:1
+const metal=new THREE.MeshStandardMaterial({
+ color:0xbac7d3,metalness:.85,roughness:.22
+});
+const darkMetal=new THREE.MeshStandardMaterial({
+ color:0x263545,metalness:.85,roughness:.3
+});
+const glass=new THREE.MeshPhysicalMaterial({
+ color:0x42c9ff,metalness:.35,roughness:.08,
+ clearcoat:1,transparent:true,opacity:.95
 });
 
-let flame,flameCore,smokeGroup,sparkGroup;
+let flameParts=[];
+let exhaustLights=[];
 
-function clearGroup(group){
- while(group.children.length){
-  const obj=group.children.pop();
-  if(obj.geometry)obj.geometry.dispose();
-  if(obj.material){
-   if(Array.isArray(obj.material))obj.material.forEach(m=>m.dispose());
-   else obj.material.dispose();
-  }
+function clearRocket(){
+ while(rocketBody.children.length){
+  const o=rocketBody.children.pop();
+  if(o.geometry)o.geometry.dispose();
+  if(o.material&&!Array.isArray(o.material))o.material.dispose();
  }
+ flameParts=[];
+ exhaustLights=[];
+}
+
+function addMesh(geometry,material,x,y,z,parent=rocketBody){
+ const mesh=new THREE.Mesh(geometry,material);
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ parent.add(mesh);
+ return mesh;
 }
 
 function buildRocket(name){
- clearGroup(rocketBody);
+ clearRocket();
  const spec=rockets.find(r=>r.name===name)||rockets[0];
- const bodyMat=new THREE.MeshStandardMaterial({color:spec.body,metalness:.75,roughness:.25});
- const noseMat=new THREE.MeshStandardMaterial({color:spec.nose,metalness:.65,roughness:.2});
- const finMat=new THREE.MeshStandardMaterial({color:spec.fin,metalness:.65,roughness:.3});
+ const w=spec.w,h=spec.h;
+ const bodyMat=new THREE.MeshStandardMaterial({
+  color:spec.body,metalness:.78,roughness:.24
+ });
+ const noseMat=new THREE.MeshStandardMaterial({
+  color:spec.nose,metalness:.7,roughness:.2
+ });
+ const finMat=new THREE.MeshStandardMaterial({
+  color:spec.fin,metalness:.7,roughness:.27
+ });
 
- const w=spec.width,h=spec.height;
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.48*w,.55*w,3*h,32),bodyMat);
- body.position.y=1.4*h;body.castShadow=true;rocketBody.add(body);
+ // Main fuselage
+ addMesh(new THREE.CylinderGeometry(.52*w,.56*w,3.5*h,48),bodyMat,0,1.55*h,0);
 
- const nose=new THREE.Mesh(new THREE.ConeGeometry(.48*w,1.1*h,32),noseMat);
- nose.position.y=3.45*h;nose.castShadow=true;rocketBody.add(nose);
+ // Nose cone
+ addMesh(new THREE.ConeGeometry(.52*w,1.25*h,48),noseMat,0,3.9*h,0);
 
- const band=new THREE.Mesh(new THREE.CylinderGeometry(.51*w,.51*w,.18,32),darkMetal);
- band.position.y=.8*h;rocketBody.add(band);
+ // Nose tip
+ addMesh(new THREE.SphereGeometry(.08,16,12),metal,0,4.53*h,0);
 
- const window=new THREE.Mesh(new THREE.SphereGeometry(.19,24,16),windowMat);
- window.scale.set(1,1.15,.45);window.position.set(0,2.35*h,.46*w);
- rocketBody.add(window);
-
- for(let i=0;i<3;i++){
-  const fin=new THREE.Mesh(new THREE.BoxGeometry(.12,1.05*h,.75*w),finMat);
-  fin.position.set(Math.cos(i*Math.PI*2/3)*.43*w,.45*h,Math.sin(i*Math.PI*2/3)*.43*w);
-  fin.rotation.y=i*Math.PI*2/3;
-  fin.rotation.z=-.22;
-  fin.castShadow=true;
-  rocketBody.add(fin);
+ // Metallic rings
+ for(const y of [.25,1.05,2.65,3.25]){
+  addMesh(new THREE.CylinderGeometry(.54*w,.54*w,.09,48),metal,0,y*h,0);
  }
 
- const nozzle=new THREE.Mesh(new THREE.CylinderGeometry(.3,.42,.45,32),darkMetal);
- nozzle.position.y=-.35;rocketBody.add(nozzle);
-
- flame=new THREE.Mesh(
-  new THREE.ConeGeometry(.4,2.3,24),
-  new THREE.MeshBasicMaterial({color:0xff6b12,transparent:true,opacity:.85})
+ // Window
+ const windowMesh=addMesh(
+  new THREE.SphereGeometry(.21,32,24),glass,0,2.5*h,.49*w
  );
- flame.rotation.x=Math.PI;
- flame.position.y=-1.6;
- rocketBody.add(flame);
+ windowMesh.scale.set(1,1.2,.35);
 
- flameCore=new THREE.Mesh(
-  new THREE.ConeGeometry(.2,1.5,20),
-  new THREE.MeshBasicMaterial({color:0xd9f7ff,transparent:true,opacity:.9})
- );
- flameCore.rotation.x=Math.PI;
- flameCore.position.y=-1.3;
- rocketBody.add(flameCore);
+ // Side markings
+ for(let side of [-1,1]){
+  const stripe=addMesh(
+   new THREE.BoxGeometry(.055,2.1*h,.025),
+   metal,side*.51*w,1.8*h,.04
+  );
+ }
+
+ // Fins
+ for(let i=0;i<4;i++){
+  const angle=i*Math.PI/2;
+  const fin=addMesh(
+   new THREE.BoxGeometry(.14,1.25*h,.85*w),
+   finMat,Math.sin(angle)*.45*w,.4*h,Math.cos(angle)*.45*w
+  );
+  fin.rotation.y=angle;
+  fin.rotation.z=-.18;
+ }
+
+ // Engine section
+ addMesh(new THREE.CylinderGeometry(.6*w,.7*w,.5,40),darkMetal,0,-.45,0);
+
+ const count=spec.engines;
+ for(let i=0;i<count;i++){
+  let x=0,z=0;
+  if(count===3){
+   const a=i*Math.PI*2/3;
+   x=Math.cos(a)*.25*w;
+   z=Math.sin(a)*.25*w;
+  }else if(count===5){
+   const a=i*Math.PI*2/5;
+   x=Math.cos(a)*.32*w;
+   z=Math.sin(a)*.32*w;
+  }
+  addMesh(new THREE.CylinderGeometry(.17,.23,.48,24),darkMetal,x,-.82,z);
+
+  const flame=new THREE.Mesh(
+   new THREE.ConeGeometry(.16,2.8,24),
+   new THREE.MeshBasicMaterial({
+    color:0xff7a20,transparent:true,opacity:.88
+   })
+  );
+  flame.rotation.x=Math.PI;
+  flame.position.set(x,-2.25,z);
+  flame.visible=false;
+  rocketBody.add(flame);
+  flameParts.push(flame);
+
+  const core=new THREE.Mesh(
+   new THREE.ConeGeometry(.075,1.8,20),
+   new THREE.MeshBasicMaterial({
+    color:0xdaf7ff,transparent:true,opacity:.95
+   })
+  );
+  core.rotation.x=Math.PI;
+  core.position.set(x,-1.8,z);
+  core.visible=false;
+  rocketBody.add(core);
+  flameParts.push(core);
+ }
+
+ const light=new THREE.PointLight(0xff8a25,0,15);
+ light.position.set(0,-1,0);
+ rocketBody.add(light);
+ exhaustLights.push(light);
 }
 
 buildRocket(save.rocket);
 
-/* ---------------- PARTICLES ---------------- */
+/* PARTICLE EXHAUST */
 const particles=[];
-function makeParticle(color,size){
+for(let i=0;i<240;i++){
  const mesh=new THREE.Mesh(
-  new THREE.SphereGeometry(size,8,8),
-  new THREE.MeshBasicMaterial({color,transparent:true,opacity:.8})
+  new THREE.SphereGeometry(.08+Math.random()*.14,8,8),
+  new THREE.MeshBasicMaterial({
+   color:i%3===0?0xffa34a:0x9ba8b6,
+   transparent:true,opacity:0
+  })
  );
  scene.add(mesh);
- particles.push({mesh,life:0,velocity:new THREE.Vector3()});
- return mesh;
+ particles.push({
+  mesh,life:0,velocity:new THREE.Vector3()
+ });
 }
-for(let i=0;i<130;i++)makeParticle(0x9ba8b6,.08+Math.random()*.16);
-for(let i=0;i<45;i++)makeParticle(0xff8b22,.045+Math.random()*.08);
 
-function emitParticles(power){
+function emitParticles(){
  for(const p of particles){
-  if(p.life<=0&&Math.random()<.35*power){
-   p.life=.5+Math.random()*1.5;
+  if(p.life<=0&&Math.random()<.45){
+   p.life=.5+Math.random()*2;
    p.mesh.position.copy(rocketRoot.position);
-   p.mesh.position.y-=1.2;
-   p.velocity.set((Math.random()-.5)*1.2,-Math.random()*3-1,(Math.random()-.5)*1.2);
+   p.mesh.position.y-=1.5;
+   p.velocity.set(
+    (Math.random()-.5)*2,
+    -Math.random()*4-1,
+    (Math.random()-.5)*2
+   );
   }
  }
 }
+
 function updateParticles(dt){
  for(const p of particles){
   if(p.life>0){
    p.life-=dt;
    p.mesh.position.addScaledVector(p.velocity,dt);
-   p.velocity.y-=dt*1.5;
-   p.mesh.material.opacity=Math.max(0,p.life/1.5);
-   p.mesh.scale.setScalar(Math.max(.1,p.life));
+   p.velocity.y-=dt*1.2;
+   p.mesh.scale.setScalar(1+Math.max(0,1-p.life/2)*2);
+   p.mesh.material.opacity=Math.max(0,Math.min(.65,p.life*.5));
   }else{
    p.mesh.material.opacity=0;
   }
  }
 }
 
-/* ---------------- SPACE ENVIRONMENT ---------------- */
-const starGeometry=new THREE.BufferGeometry();
-const starPositions=[];
-for(let i=0;i<1800;i++){
- starPositions.push((Math.random()-.5)*900,(Math.random()-.5)*900,(Math.random()-.5)*900);
-}
-starGeometry.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
-const stars=new THREE.Points(starGeometry,new THREE.PointsMaterial({color:0xffffff,size:1.2}));
-scene.add(stars);
-
-const earth=createPlanet("Earth",20,[0,-60,-170]);
-const moon=createPlanet("Moon",8,[35,12,-170]);
-const mars=createPlanet("Mars",13,[-60,20,-260]);
-const jupiter=createPlanet("Jupiter",32,[80,25,-430]);
-
-let spaceObjects=[earth,moon,mars,jupiter];
-let spaceTravel=false;
-let cameraShake=0;
-
-/* ---------------- GAME STATE ---------------- */
+/* FLIGHT STATE */
 let launched=false;
 let boosting=false;
 let altitude=0;
 let speed=0;
 let fuel=100;
-let flightCoins=0;
-let flightEnded=false;
+let flightCredits=0;
 let ignition=0;
-let elapsed=0;
-let activeZone="Earth Orbit";
+let spaceTravel=false;
+let flightEnded=false;
+let cameraMode="chase";
+let shake=0;
+let flightTime=0;
 
-function maxFuel(){return 100+((save.tank||1)-1)*35;}
+function maxFuel(){return 100+(save.tank-1)*35;}
 function enginePower(){return 1+(save.engine-1)*.35;}
-function boostPower(){return 1+(save.turbo-1)*.25;}
+function turboPower(){return 1+(save.turbo-1)*.25;}
+
+function showToast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>el.style.display="none",2000);
+}
 
 function startFlight(){
  if(launched)return;
  launched=true;
  flightEnded=false;
- altitude=0;speed=0;
+ altitude=0;
+ speed=0;
  fuel=maxFuel();
- flightCoins=0;
+ flightCredits=0;
  ignition=0;
- elapsed=0;
+ flightTime=0;
  spaceTravel=false;
  rocketRoot.position.set(0,0,0);
  rocketRoot.rotation.set(0,0,0);
- rocketRoot.visible=true;
- tower.visible=true;ground.visible=true;pad.visible=true;
- scene.background=new THREE.Color(0x030914);
- showToast("ENGINE IGNITION");
+ tower.visible=true;
+ ground.visible=true;
+ pad.visible=true;
+ scene.fog=new THREE.FogExp2(0x071426,.008);
+ scene.background=new THREE.Color(0x020711);
+ showToast("PRE-LAUNCH SEQUENCE");
 }
 
 function startBoost(){
@@ -435,106 +580,125 @@ function finishFlight(){
  launched=false;
  boosting=false;
  save.best=Math.max(save.best,Math.floor(altitude));
- save.coins+=flightCoins;
  save.altitude=Math.max(save.altitude,Math.floor(altitude));
+ save.coins+=Math.floor(flightCredits);
  localStorage.setItem(SAVE_KEY,JSON.stringify(save));
  updateHUD();
- showToast("FLIGHT COMPLETE! +" + flightCoins + " COINS");
  document.getElementById("message").textContent="FLIGHT COMPLETE";
+ showToast("FLIGHT COMPLETE · +"+Math.floor(flightCredits)+" CREDITS");
 }
 
-function showToast(message){
- const el=document.getElementById("toast");
- el.textContent=message;el.style.display="block";
- clearTimeout(showToast.timer);
- showToast.timer=setTimeout(()=>el.style.display="none",1900);
-}
-
-/* ---------------- GAME UPDATE ---------------- */
-function updateGame(dt){
+/* FLIGHT UPDATE */
+function updateFlight(dt){
  if(!launched)return;
+ flightTime+=dt;
 
- elapsed+=dt;
- if(ignition<1.1){
+ if(ignition<2){
   ignition+=dt;
-  document.getElementById("message").textContent="IGNITION SEQUENCE...";
+  document.getElementById("message").textContent=
+   ignition<.8?"ENGINE PRE-IGNITION":"MAIN ENGINE IGNITION";
+  if(boosting)emitParticles();
   return;
  }
 
  if(boosting&&fuel>0){
-  fuel=Math.max(0,fuel-dt*(5+save.turbo));
-  speed+=dt*(22*enginePower()*boostPower());
-  cameraShake=Math.min(.25,cameraShake+.025);
-  emitParticles(1);
-  document.getElementById("message").textContent="MAIN ENGINE BURN";
+  fuel=Math.max(0,fuel-dt*(4.5+save.turbo*.8));
+  speed+=dt*17*enginePower()*turboPower();
+  shake=Math.min(.35,shake+dt*.5);
+  emitParticles();
+  document.getElementById("message").textContent="ENGINE BURN · MAX THRUST";
  }else{
-  speed=Math.max(0,speed-dt*2.1);
-  cameraShake=Math.max(0,cameraShake-dt*.5);
-  document.getElementById("message").textContent=spaceTravel?"SPACE FLIGHT":"COASTING";
+  speed=Math.max(0,speed-dt*1.6);
+  shake=Math.max(0,shake-dt*.7);
+  document.getElementById("message").textContent=
+   spaceTravel?"COASTING IN SPACE":"COASTING";
  }
 
- altitude+=speed*dt*.55;
- rocketRoot.position.y+=speed*dt*.018;
+ altitude+=speed*dt*.48;
+ rocketRoot.position.y+=speed*dt*.016;
 
- // Transition from launch scene to space flight.
- if(altitude>=10&&!spaceTravel){
+ if(altitude>=12&&!spaceTravel){
   spaceTravel=true;
-  tower.visible=false;ground.visible=false;pad.visible=false;
+  tower.visible=false;
+  ground.visible=false;
+  pad.visible=false;
   scene.background=new THREE.Color(0x00030b);
-  scene.fog=new THREE.FogExp2(0x00030b,.0005);
-  showToast("YOU HAVE REACHED SPACE!");
+  scene.fog=new THREE.FogExp2(0x00030b,.00025);
+  showToast("ATMOSPHERE EXIT · SPACE REACHED");
  }
 
  if(spaceTravel){
   rocketRoot.position.z-=speed*dt*.025;
-  stars.rotation.y+=dt*.002;
-  for(const planet of spaceObjects)planet.rotation.y+=dt*.006;
-  document.getElementById("message").textContent="SPACE FLIGHT";
+  stars.rotation.y+=dt*.0015;
+  earth.rotation.y+=dt*.001;
+  moon.rotation.y+=dt*.002;
+  mars.rotation.y+=dt*.002;
+  jupiter.rotation.y+=dt*.001;
  }
 
- flightCoins+=dt*(speed*.015)*(1+save.bonus*.2);
+ flightCredits+=dt*speed*.012*(1+save.bonus*.2);
 
- if(fuel<=0&&speed<1.5){
+ if((fuel<=0||flightTime>150)&&speed<1.2){
   finishFlight();
  }
 }
 
-/* ---------------- CAMERA ---------------- */
+/* CAMERA SYSTEM */
+function toggleCamera(){
+ cameraMode=cameraMode==="chase"?"cockpit":"chase";
+ showToast(cameraMode==="cockpit"?"COCKPIT CAMERA":"CHASE CAMERA");
+}
+
 function updateCamera(dt){
  const target=new THREE.Vector3(
   rocketRoot.position.x,
   rocketRoot.position.y+2,
   rocketRoot.position.z
  );
- const desired=new THREE.Vector3(
-  rocketRoot.position.x,
-  rocketRoot.position.y+4,
-  rocketRoot.position.z+(spaceTravel?11:10)
- );
- camera.position.lerp(desired,Math.min(1,dt*2.5));
- camera.lookAt(target);
 
- if(cameraShake>0){
-  camera.position.x+=(Math.random()-.5)*cameraShake;
-  camera.position.y+=(Math.random()-.5)*cameraShake;
+ if(cameraMode==="cockpit"){
+  const cockpitPos=new THREE.Vector3(
+   rocketRoot.position.x,
+   rocketRoot.position.y+2.6,
+   rocketRoot.position.z-.35
+  );
+  camera.position.lerp(cockpitPos,Math.min(1,dt*5));
+  camera.lookAt(
+   rocketRoot.position.x,
+   rocketRoot.position.y+2.8,
+   rocketRoot.position.z-30
+  );
+ }else{
+  const desired=new THREE.Vector3(
+   rocketRoot.position.x+2,
+   rocketRoot.position.y+4,
+   rocketRoot.position.z+(spaceTravel?13:11)
+  );
+  camera.position.lerp(desired,Math.min(1,dt*2.5));
+  camera.lookAt(target);
+ }
+
+ if(shake>0){
+  camera.position.x+=(Math.random()-.5)*shake;
+  camera.position.y+=(Math.random()-.5)*shake;
  }
 }
 
-/* ---------------- HUD ---------------- */
+/* HUD */
 function updateHUD(){
  document.getElementById("altitude").textContent=altitude.toFixed(1)+" km";
  document.getElementById("speed").textContent=Math.floor(speed*100)+" km/h";
- document.getElementById("coins").textContent=Math.floor(save.coins+flightCoins);
+ document.getElementById("coins").textContent=Math.floor(save.coins+flightCredits);
  document.getElementById("best").textContent=save.best+" km";
  document.getElementById("rocketName").textContent=save.rocket;
- document.getElementById("fuel").style.width=Math.max(0,fuel/maxFuel()*100)+"%";
+ document.getElementById("fuel").style.width=
+  Math.max(0,fuel/maxFuel()*100)+"%";
 
  const zone=zones.slice().reverse().find(z=>altitude>=z.need)||zones[0];
- activeZone=zone.name;
  document.getElementById("zone").textContent=zone.name;
 }
 
-/* ---------------- MENU SYSTEM ---------------- */
+/* MENUS */
 const modal=document.getElementById("modal");
 const content=document.getElementById("menuContent");
 
@@ -543,49 +707,44 @@ function openMenu(type){
  modal.style.display="flex";
 
  if(type==="hangar"){
-  content.innerHTML="<h2>🚀 ROCKET HANGAR</h2><p>Choose your spacecraft.</p><div class='items'>"+
+  content.innerHTML="<h2>🚀 SPACECRAFT HANGAR</h2><p>Choose your spacecraft.</p><div class='items'>"+
   rockets.map(r=>{
    const unlocked=save.unlocked.includes(r.name);
    const equipped=save.rocket===r.name;
-   return `<div class="item"><h3>${r.name}</h3><p>${unlocked?"Unlocked":"Price: "+r.cost+" coins"}</p>
-   <button onclick="selectRocket('${r.name}')">${equipped?"EQUIPPED":unlocked?"EQUIP":"UNLOCK"}</button></div>`;
+   return `<div class="item"><h3>${r.name}</h3><p>${unlocked?"Unlocked":"Cost: "+r.cost+" credits"}</p><button onclick="selectRocket('${r.name}')">${equipped?"EQUIPPED":unlocked?"EQUIP":"UNLOCK"}</button></div>`;
   }).join("")+"</div>";
  }
 
  if(type==="upgrades"){
-  content.innerHTML="<h2>⚙ ROCKET UPGRADES</h2><p>Improve your rocket's performance.</p><div class='items'>"+
+  content.innerHTML="<h2>⚙ ENGINEERING</h2><div class='items'>"+
   upgrades.map(u=>{
    const level=save[u.key]||1;
-   const cost=u.base*level;
-   return `<div class="item"><h3>${u.name}</h3><p>${u.desc}</p><p>Level ${level}</p>
-   <button onclick="buyUpgrade('${u.key}')">UPGRADE · ${cost} COINS</button></div>`;
+   return `<div class="item"><h3>${u.name}</h3><p>${u.desc}</p><p>Level ${level}</p><button onclick="buyUpgrade('${u.key}')">UPGRADE · ${u.base*level}</button></div>`;
   }).join("")+"</div>";
  }
 
  if(type==="missions"){
   const missions=[
-   {name:"First Launch",desc:"Complete your first flight.",reward:100,done:save.completed.includes("first")},
-   {name:"Reach the Moon",desc:"Reach 15 km altitude.",reward:250,done:save.completed.includes("moon")},
-   {name:"Go Further",desc:"Reach 60 km altitude.",reward:500,done:save.completed.includes("mars")},
-   {name:"Space Explorer",desc:"Reach 180 km altitude.",reward:1000,done:save.completed.includes("jupiter")}
+   ["First Launch","Complete a flight.",100,"first",()=>save.best>0],
+   ["Low Earth Orbit","Reach 15 km.",250,"moon",()=>save.best>=15],
+   ["Mars Transfer","Reach 60 km.",500,"mars",()=>save.best>=60],
+   ["Deep Space","Reach 180 km.",1000,"deep",()=>save.best>=180]
   ];
   content.innerHTML="<h2>🏆 FLIGHT MISSIONS</h2><div class='items'>"+
-  missions.map((m,i)=>`<div class="item"><h3>${m.name}</h3><p>${m.desc}</p>
-  <p>Reward: ${m.reward} coins</p><button onclick="claimMission(${i})">${m.done?"COMPLETED":"CHECK MISSION"}</button></div>`).join("")+
-  "</div>";
+  missions.map((m,i)=>`<div class="item"><h3>${m[0]}</h3><p>${m[1]}</p><p>Reward: ${m[2]} credits</p><button onclick="claimMission(${i})">${save.completed.includes(m[3])?"COMPLETED":"CLAIM IF COMPLETE"}</button></div>`).join("")+"</div>";
  }
 }
 
 function closeMenu(){modal.style.display="none";}
-
 window.openMenu=openMenu;
 window.closeMenu=closeMenu;
+window.toggleCamera=toggleCamera;
 
 window.selectRocket=function(name){
  const r=rockets.find(x=>x.name===name);
  if(!r)return;
  if(!save.unlocked.includes(name)){
-  if(save.coins<r.cost){showToast("NOT ENOUGH COINS");return;}
+  if(save.coins<r.cost){showToast("NOT ENOUGH CREDITS");return;}
   save.coins-=r.cost;
   save.unlocked.push(name);
  }
@@ -594,45 +753,50 @@ window.selectRocket=function(name){
  localStorage.setItem(SAVE_KEY,JSON.stringify(save));
  updateHUD();
  openMenu("hangar");
- showToast(name+" SELECTED");
+ showToast(name+" EQUIPPED");
 };
 
 window.buyUpgrade=function(key){
  const u=upgrades.find(x=>x.key===key);
  const level=save[key]||1;
  const cost=u.base*level;
- if(save.coins<cost){showToast("NOT ENOUGH COINS");return;}
+ if(save.coins<cost){showToast("NOT ENOUGH CREDITS");return;}
  save.coins-=cost;
  save[key]=level+1;
  localStorage.setItem(SAVE_KEY,JSON.stringify(save));
  updateHUD();
  openMenu("upgrades");
- showToast("UPGRADE PURCHASED");
+ showToast("UPGRADE INSTALLED");
 };
 
-window.claimMission=function(index){
- const ids=["first","moon","mars","jupiter"];
- const requirements=[()=>save.best>0,()=>save.best>=15,()=>save.best>=60,()=>save.best>=180];
- const rewards=[100,250,500,1000];
- const id=ids[index];
+window.claimMission=function(i){
+ const missions=[
+  ["first",100,()=>save.best>0],
+  ["moon",250,()=>save.best>=15],
+  ["mars",500,()=>save.best>=60],
+  ["deep",1000,()=>save.best>=180]
+ ];
+ const [id,reward,check]=missions[i];
  if(save.completed.includes(id)){showToast("ALREADY COMPLETED");return;}
- if(!requirements[index]()){showToast("MISSION NOT COMPLETE YET");return;}
+ if(!check()){showToast("MISSION NOT COMPLETE");return;}
  save.completed.push(id);
- save.coins+=rewards[index];
+ save.coins+=reward;
  localStorage.setItem(SAVE_KEY,JSON.stringify(save));
  updateHUD();
  openMenu("missions");
- showToast("MISSION REWARD CLAIMED!");
+ showToast("MISSION REWARD CLAIMED");
 };
 
-/* ---------------- CONTROLS ---------------- */
-const boostButton=document.getElementById("boost");
-boostButton.addEventListener("pointerdown",e=>{
- e.preventDefault();boostButton.setPointerCapture(e.pointerId);startBoost();
+/* CONTROLS */
+const boost=document.getElementById("boost");
+boost.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ boost.setPointerCapture(e.pointerId);
+ startBoost();
 });
-boostButton.addEventListener("pointerup",stopBoost);
-boostButton.addEventListener("pointercancel",stopBoost);
-boostButton.addEventListener("lostpointercapture",stopBoost);
+boost.addEventListener("pointerup",stopBoost);
+boost.addEventListener("pointercancel",stopBoost);
+boost.addEventListener("lostpointercapture",stopBoost);
 
 window.addEventListener("keydown",e=>{
  if(e.code==="Space"||e.code==="ArrowUp"){
@@ -645,61 +809,42 @@ window.addEventListener("keyup",e=>{
 });
 window.addEventListener("blur",stopBoost);
 
-/* ---------------- CAMERA TOUCH / MOUSE ---------------- */
-let dragging=false,lastX=0,lastY=0,orbitX=0,orbitY=0;
-renderer.domElement.addEventListener("pointerdown",e=>{
- dragging=true;lastX=e.clientX;lastY=e.clientY;
-});
-window.addEventListener("pointerup",()=>dragging=false);
-window.addEventListener("pointermove",e=>{
- if(!dragging||launched)return;
- orbitX+=(e.clientX-lastX)*.004;
- orbitY+=(e.clientY-lastY)*.003;
- orbitY=Math.max(-.5,Math.min(.8,orbitY));
- lastX=e.clientX;lastY=e.clientY;
- camera.position.x=Math.sin(orbitX)*10;
- camera.position.y=3+orbitY*5;
- camera.lookAt(0,1,0);
-});
-window.addEventListener("wheel",e=>{
- if(launched)return;
- camera.position.z=Math.max(6,Math.min(18,camera.position.z+e.deltaY*.01));
-});
-
-/* ---------------- MAIN LOOP ---------------- */
+/* MAIN LOOP */
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
 
- if(boosting&&flame){
-  flame.visible=true;flameCore.visible=true;
-  flame.scale.y=.8+Math.random()*.8;
-  flame.scale.x=.8+Math.random()*.35;
-  flameCore.scale.y=.8+Math.random()*.5;
- }else if(flame){
-  flame.visible=false;flameCore.visible=false;
+ for(const flame of flameParts){
+  flame.visible=boosting&&fuel>0;
+  if(flame.visible){
+   flame.scale.y=.8+Math.random()*.8;
+   flame.scale.x=.8+Math.random()*.25;
+  }
  }
+ for(const light of exhaustLights){
+  light.intensity=boosting&&fuel>0?4:0;
+ }
+ if(boosting&&fuel>0)emitParticles();
 
- updateGame(dt);
+ updateFlight(dt);
  updateParticles(dt);
  updateCamera(dt);
  updateHUD();
-
  renderer.render(scene,camera);
 }
 animate();
 
-/* ---------------- RESIZE ---------------- */
+/* RESIZE */
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
 
-/* ---------------- STARTUP ---------------- */
+/* START */
 fuel=maxFuel();
 updateHUD();
-document.getElementById("message").textContent="READY FOR LAUNCH";
+document.getElementById("message").textContent="SYSTEMS READY";
 </script>
 </body>
 </html>
