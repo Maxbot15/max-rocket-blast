@@ -82,8 +82,8 @@ button:active{transform:scale(.97)}
 <div id="stats">
  <div>MISSION: <strong>ARTEMIS</strong></div>
  <div style="margin-top:7px">VEHICLE: <strong>SLS BLOCK 1</strong></div>
- <div style="margin-top:7px">ALTITUDE: <strong id="altitude">0 m</strong></div>
- <div style="margin-top:7px">SPEED: <strong id="speed">0 m/s</strong></div>
+ <div style="margin-top:7px">ALTITUDE: <strong id="altitude">0 feet</strong></div>
+ <div style="margin-top:7px">SPEED: <strong id="speed">0 mph</strong></div>
 </div>
 
 <div id="panel">
@@ -250,19 +250,11 @@ for(let y=3;y<18;y+=3){
 const rocket=new THREE.Group();
 scene.add(rocket);
 
-// Core stage
-cylinder(rocket,.66,.66,14,orange,0,8,0,48);
-cylinder(rocket,.68,.68,.35,metal,0,1,0);
-cylinder(rocket,.67,.67,.4,dark,0,15.1,0);
-
 // Tank bands
 for(let y=2;y<14;y+=2.1){
  cylinder(rocket,.674,.674,.055,metal,0,y,0,48);
 }
 
-// Core stage panels
-for(let y=3;y<14;y+=1.1){
- box(rocket,.035,.45,.018,metal,.665,y,0);
 }
 
 // Intertank
